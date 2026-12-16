@@ -2,33 +2,36 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your Anime Shop: Modding Guide</title>
 <style>
-:root{--bg:#140e2c;--panel:#1d1748;--line:#4a3f8f;--text:#e8e6ff;--dim:#a9a4d8;--gold:#ffe87a;--pink:#ff7ac8;--green:#9fffb0;--red:#ff9a9a;--code:#0c0822}
+:root{--bg:#f2f3fa;--panel:#fff;--line:#dcdff0;--text:#1c2040;--dim:#6a6f94;--gold:#4338ca;--pink:#c026d3;--green:#15803d;--red:#dc2626;--code:#eef0fb}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif}
-.wrap{max-width:900px;margin:0 auto;padding:24px 18px 80px}
-header{padding:28px 0 8px;border-bottom:2px solid var(--line);margin-bottom:18px}
-h1{font-size:34px;margin:0 0 6px;color:var(--gold);letter-spacing:.5px}
-h2{font-size:26px;color:var(--gold);margin:42px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
-h3{font-size:19px;color:var(--pink);margin:26px 0 6px}
-p{margin:8px 0}a{color:#8ad8ff}
-code{background:var(--code);padding:1px 6px;border-radius:4px;font:14.5px/1.4 Consolas,Menlo,monospace;color:#d6f0ff}
-pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font:14px/1.5 Consolas,Menlo,monospace;color:#d6f0ff;margin:10px 0}
-pre code{background:none;padding:0}
-table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15.5px}
-th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
-th{background:var(--panel);color:var(--gold)}
-.box{border-left:4px solid var(--pink);background:var(--panel);padding:8px 14px;margin:14px 0;border-radius:0 8px 8px 0}
-.box.warn{border-color:#ffb23a}.box.good{border-color:#5ad88a}
-.toc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 20px;columns:2;column-gap:30px}
-.toc a{display:block;padding:2px 0;text-decoration:none}
-.tag{display:inline-block;font-size:12.5px;padding:0 7px;border-radius:9px;border:1px solid var(--line);color:var(--dim);margin-left:4px;vertical-align:middle}
-.req{color:var(--red)}.opt{color:var(--dim)}
-li{margin:3px 0}
-@media(max-width:640px){.toc{columns:1}h1{font-size:27px}}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.65 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:28px 22px 90px}
+header{padding:30px 0 12px;margin-bottom:20px}
+h1{font-size:44px;letter-spacing:-1.4px;margin:0 0 8px;font-weight:850;background:linear-gradient(120deg,#4f46e5,#c026d3);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:28px;letter-spacing:-.6px;color:var(--text);margin:54px 0 10px;padding-top:14px;border-top:1px solid var(--line);font-weight:800;animation:up .6s both}
+h3{font-size:18px;color:var(--gold);margin:28px 0 6px}
+p{margin:10px 0}a{color:#4338ca}
+code{background:var(--code);padding:1px 7px;border-radius:6px;font:13.5px/1.4 ui-monospace,Consolas,Menlo,monospace;color:#3730a3}
+pre{background:#12142e;border-radius:12px;padding:16px 18px;overflow:auto;font:13.5px/1.55 ui-monospace,Consolas,Menlo,monospace;color:#d8dcff;margin:12px 0;box-shadow:0 8px 24px rgba(20,23,58,.15)}
+pre code{background:none;padding:0;color:inherit}
+table{border-collapse:separate;border-spacing:0;width:100%;margin:14px 0;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}
+th{background:#eceefb;color:#3730a3;font-weight:700}
+.box{border-left:4px solid #c026d3;background:#fff;padding:10px 16px;margin:16px 0;border-radius:0 12px 12px 0;box-shadow:0 2px 10px rgba(20,23,58,.06)}
+.box.warn{border-color:#f59e0b}.box.good{border-color:#22c55e}
+.toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 22px;columns:2;column-gap:30px;box-shadow:0 4px 18px rgba(20,23,58,.06)}
+.toc a{display:block;padding:3px 0;text-decoration:none;color:#3b4070}.toc a:hover{color:#4f46e5;transform:translateX(3px);transition:.2s}
+.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:9px;background:#eceefb;color:#4338ca;margin-left:4px;vertical-align:middle}
+.req{color:#dc2626;font-weight:600}.opt{color:var(--dim)}
+li{margin:4px 0}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.toc{columns:1}h1{font-size:32px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><div class="wrap">
-<header><h1>Modding Guide</h1><p>Make your own franchises, cards, figures, packs, pictures, sounds and rules for <b>Your Anime Shop</b>. <b>You do not need to code.</b> The built-in <b>Mod Maker</b> lets you build a mod with forms, buttons and pictures. If you like text files, you can also write the mod by hand (the second half of this guide).</p></header>
+<header><h1>Modding Guide</h1><p>Make your own franchises, cards, figures, packs, shoppers, furniture, looks, words, sounds and rules for <b>Your Anime Shop</b>, up to remaking the whole game. <b>You do not need to code.</b> The built-in <b>Mod Maker</b> lets you build a mod with forms, buttons and pictures. If you like text files, you can also write the mod by hand (the second half of this guide).</p></header>
 
-<div class="toc"><a href="#what">1. What can a mod do?</a><a href="#maker">2. The Mod Maker (no code)</a><a href="#quick">3. Your first mod by hand</a><a href="#install">4. Installing and sharing mods</a><a href="#basics">5. mod.json basics</a><a href="#franchise">6. Franchises, characters, cards and figures</a><a href="#pictures">7. Pictures</a><a href="#packs">8. Packs</a><a href="#rules">9. Rules: balance, rarities, names</a><a href="#auto">10. Automatic rules (by hand), special days and trophies</a><a href="#flow">11. The flowchart: make things happen</a><a href="#more">12. Shoppers, furniture, levels and the game's look</a><a href="#sound">13. Sounds and music</a><a href="#script">14. Scripts (advanced) advanced</a><a href="#saves">15. Saves and updating your mod</a><a href="#check">16. Checking your mod</a><a href="#limits">17. Limits</a><a href="#faq">18. Troubleshooting</a><a href="#ref">19. Quick reference</a></div>
+<div class="toc"><a href="#what">1. What can a mod do?</a><a href="#maker">2. The Mod Maker (no code)</a><a href="#quick">3. Your first mod by hand</a><a href="#install">4. Installing and sharing mods</a><a href="#basics">5. mod.json basics</a><a href="#franchise">6. Franchises, characters, cards and figures</a><a href="#pictures">7. Pictures</a><a href="#packs">8. Packs</a><a href="#rules">9. Rules: balance, rarities, names</a><a href="#auto">10. Automatic rules (by hand), special days and trophies</a><a href="#flow">11. The flowchart: make things happen</a><a href="#more">12. Shoppers, furniture, levels and the game's look</a><a href="#replace">13. Replace the whole game</a><a href="#words">14. Words, currency, fonts and style</a><a href="#codeapi">15. Code: the full reference</a><a href="#sound">16. Sounds and music</a><a href="#script">17. Scripts (advanced) advanced</a><a href="#saves">18. Saves and updating your mod</a><a href="#check">19. Checking your mod</a><a href="#limits">20. Limits</a><a href="#faq">21. Troubleshooting</a><a href="#ref">22. Quick reference</a></div>
 
 <h2 id="what">1. What can a mod do?</h2>
 <p>A mod is a folder with a file called <code>mod.json</code> and, if you like, pictures and sounds. The game reads it when you start or continue a game. A mod can:</p>
@@ -404,7 +407,74 @@ li{margin:3px 0}
   "tips": [ "A tip shown while loading." ] }</code></pre>
 <p>Everything is optional. <code>world</code> tints the whole shop (<code>hue</code> 0 to 360). The <code>balance</code> list also has <code>timeSpeed</code> (how fast the day goes) and <code>startingStorage</code> (boxes of storage in a new game).</p>
 
-<h2 id="sound">13. Sounds and music</h2>
+
+<h2 id="replace">13. Replace the whole game</h2>
+<p>By default a mod <b>adds</b> to the game. The <code>"disable"</code> setting (the <b>Replace the game</b> step in the Maker) switches the game's own content <b>off</b>, so your mod can become a different game. Anything switched off stays safely inside old saves and comes back if the mod is removed.</p>
+<pre><code>"disable": {
+  "shows": true,                       // every built-in franchise (or a list: ["rezero", "naruto"])
+  "packs": true,                       // the Mix, Premium, Legends... packs (or a list)
+  "shoppers": true,                    // the built-in kinds of customers (or a list: ["casual", "kid"])
+  "furniture": ["arcade", "vault"],    // things players can buy (or true)
+  "collectors": true                   // the named story regulars
+}</code></pre>
+<p>If you turn off every show you must make at least one of your own. If you turn off all shoppers, add some in <code>"customers"</code> (a plain casual shopper is used as a safety net). The starter stock in a new game is swapped for your own pack automatically.</p>
+<h3>Change the game's own furniture</h3>
+<pre><code>"changeFurniture": { "shelf": { "name": "Wonder Shelf", "price": 80, "level": 1, "decor": 3, "patience": 0, "luck": 0, "max": 6 } }</code></pre>
+<h3>A different starting point</h3>
+<pre><code>"start": { "shopName": "MY SHOP", "xp": 300, "packs": [ { "pack": "my-show", "qty": 4 } ], "cards": [ { "franchise": "my-show", "rarity": 2 } ] }</code></pre>
+<p>More economy settings in <code>"balance"</code>: <code>cardValue</code> and <code>figureValue</code> (multipliers, 0.1 to 10), <code>maxStaff</code> (1 to 16), plus <code>timeSpeed</code>, <code>startingStorage</code>, <code>startingMoney</code>, <code>customerRate</code>, <code>customerSpend</code>, <code>packCost</code>, <code>rent</code>, <code>wages</code>, <code>xp</code>, <code>packLuck</code>.</p>
+
+<h2 id="words">14. Words, currency, fonts and style</h2>
+<pre><code>"text": { "Manage": "Control Room", "Supplier": "Wholesaler", "Binder": "Collection" },
+"look": {
+  "currency": "\u00a5",
+  "font": "fonts/my-font.ttf",
+  "titleImage": "images/title.png",
+  "logoImage": "images/logo.png",
+  "css": "style.css"
+}</code></pre>
+<ul>
+<li><b>text</b> replaces words everywhere the game shows text (menus, buttons, tips, toasts). Matching is case sensitive and by whole word. It is also how you make a translation.</li>
+<li><b>currency</b> (1 to 4 characters) replaces the <code>$</code> on all prices and totals.</li>
+<li><b>font</b> (.ttf, .otf, .woff, .woff2, up to 8 MB) is used for all menus. <b>titleImage</b> fills the title screen. <b>logoImage</b> replaces the big name.</li>
+<li><b>css</b> is a stylesheet applied to the whole game. In it, <code>url(mod:images/name.png)</code> means one of the mod's own pictures. <code>@import</code> and web addresses are removed, so a mod cannot load anything from the internet.</li>
+</ul>
+
+<h2 id="codeapi">15. Code: the full reference</h2>
+<p>Code files are listed in <code>"scripts": ["code/main.js", "code/extra.js"]</code>. They run when a game starts, only if the player ticked <b>Allow this mod's code</b>. Each file gets one value, <code>mod</code>.</p>
+<table>
+<tr><th>Events: <code>mod.on(name, fn)</code></th><th>When</th></tr>
+<tr><td><code>start</code></td><td>The game has loaded. <code>{ fresh }</code></td></tr>
+<tr><td><code>dayStart</code>, <code>dayEnd</code></td><td>A day begins or ends. <code>{ day }</code></td></tr>
+<tr><td><code>hour</code></td><td>A new hour of the day. <code>{ hour }</code></td></tr>
+<tr><td><code>tick</code></td><td>Every 5 minutes of game time. <code>{ time }</code></td></tr>
+<tr><td><code>shopOpen</code>, <code>shopClose</code></td><td>The shop opens or closes.</td></tr>
+<tr><td><code>packOpened</code></td><td><code>{ sku, cards: [{ name, rarity, isNew, franchise, character }] }</code></td></tr>
+<tr><td><code>sale</code></td><td><code>{ total, items }</code></td></tr>
+<tr><td><code>levelUp</code></td><td><code>{ level }</code></td></tr>
+<tr><td><code>customerEnter</code></td><td><code>{ customer, name }</code> (the kind and name of the shopper)</td></tr>
+<tr><td><code>draw</code></td><td>Every frame. <code>{ ctx, width, height, cam, tile, time, toScreen(wx, wy), customers }</code>. Draw on a canvas above the shop and below the menus.</td></tr>
+</table>
+<table>
+<tr><th>Do things</th><th></th></tr>
+<tr><td><code>mod.toast(text, kind)</code></td><td>A message. kind: <code>good</code>, <code>bad</code>, <code>gold</code>.</td></tr>
+<tr><td><code>mod.money</code>, <code>day</code>, <code>level</code>, <code>time</code>, <code>open</code>, <code>season</code></td><td>Read the state.</td></tr>
+<tr><td><code>mod.addMoney(n)</code>, <code>setMoney(n)</code>, <code>addXP(n)</code></td><td>Change money and experience.</td></tr>
+<tr><td><code>mod.giveCard(show, character)</code>, <code>giveFigure(...)</code>, <code>givePacks(pack, qty)</code></td><td>Give things to the player. Shows are keys like <code>"rezero"</code> or an id from your mod.</td></tr>
+<tr><td><code>mod.shop.open()</code>, <code>mod.shop.close()</code></td><td>Open or close the shop.</td></tr>
+<tr><td><code>mod.spawn(shopper, count)</code>, <code>mod.addShopper({...})</code></td><td>Send shoppers in, or invent a new kind by code (same settings as <code>"customers"</code>).</td></tr>
+<tr><td><code>mod.data</code></td><td>An object saved with the game for your mod.</td></tr>
+<tr><td><code>mod.ui.button({ label, title, onClick })</code></td><td>A button on the top bar.</td></tr>
+<tr><td><code>mod.ui.window(title, render, { wide })</code></td><td>Open a window. <code>render()</code> returns HTML. Inside it, <code>${mod.ui.action(fn)}</code> makes a clickable attribute. <code>mod.ui.refresh()</code>, <code>mod.ui.close()</code>.</td></tr>
+<tr><td><code>mod.ui.tab(label, render)</code></td><td>A tab in the Manage window.</td></tr>
+<tr><td><code>mod.wrap(name, (orig, ...args) =&gt; ...)</code></td><td>Wrap one of the game's own functions (like <code>"closeShop"</code>, <code>"endDay"</code>, <code>"openPackRoll"</code>) to change what it does.</td></tr>
+<tr><td><code>mod.text({...})</code>, <code>mod.css("...")</code></td><td>Change words or style while playing.</td></tr>
+<tr><td><code>mod.sound(name)</code>, <code>mod.random()</code>, <code>mod.pickFranchise()</code></td><td>Small helpers.</td></tr>
+<tr><td><code>mod.game</code></td><td>The inside of the game: <code>state</code>, <code>DB</code>, <code>PACKS</code>, <code>RAR</code>, <code>FURN</code>, <code>CTYPES</code>, <code>LEVELS</code>, <code>UNLOCK</code>. You can change anything, and break a save if careless.</td></tr>
+</table>
+<div class="box warn">If code throws errors, the game keeps running and pauses that mod's code after 5 errors. The Mods screen's log shows what went wrong.</div>
+
+<h2 id="sound">16. Sounds and music</h2>
 <p>The game makes its own sounds in code. A mod can play your files instead of, or as well as, these.</p>
 <pre><code>"sounds": {
   "register": { "file": "sounds/cash.ogg", "volume": 0.9 },
@@ -438,7 +508,7 @@ li{margin:3px 0}
 <tr><td><code>tap</code>, <code>shutter</code>, <code>horn</code>, <code>boom</code>, <code>sip</code></td><td>Phones, the camera, car horns, fireworks, drinking</td></tr>
 </table>
 
-<h2 id="script">14. Scripts (advanced) <span class="tag">advanced</span></h2>
+<h2 id="script">17. Scripts (advanced) <span class="tag">advanced</span></h2>
 <p>A script is a JavaScript file named in <code>"script": "script.js"</code>. It runs when a game starts, and gets one thing, called <code>mod</code>. Because a script can do anything, <b>the player has to allow it</b>: the Mods screen shows an <b>Allow this mod's script</b> box that starts unticked.</p>
 <pre><code>mod.on('dayStart', ({ day }) =&gt; {
   mod.toast('Good morning! Day ' + day + ' begins.');
@@ -477,7 +547,7 @@ mod.on('packOpened', ({ cards }) =&gt; {
 </table>
 <div class="box warn"><b>If a script keeps failing</b>, the game stops it for the rest of that session after 5 errors and shows a message. Errors are in the Mod log.</div>
 
-<h2 id="saves">15. Saves and updating your mod</h2>
+<h2 id="saves">18. Saves and updating your mod</h2>
 <p>The game's cards are stored in a save as numbers. To keep those numbers meaning the same card, each save keeps a <b>list of every franchise, card, figure and pack it has ever seen from mods</b>, in order. That list is saved with the game (and inside exported save files, so a save moved to another computer still works).</p>
 <h3>What this means for players</h3>
 <ul>
@@ -498,7 +568,7 @@ mod.on('packOpened', ({ cards }) =&gt; {
 </table>
 <p>With the <b>automatic</b> cards, adding a character gives that character their own new cards and never moves anyone else's. With your own <code>"cards"</code> list, just add new entries with new ids.</p>
 
-<h2 id="check">16. Checking your mod</h2>
+<h2 id="check">19. Checking your mod</h2>
 <p><b>In the game:</b> the Mods screen checks every mod and lists problems in plain words under <b>What is wrong</b> (and yellow notes for things that are allowed but probably a mistake). A mod with problems stays switched off. After fixing the file, press <b>Look again</b>.</p>
 <p><b>With Node.js (optional):</b> if you have <a href="https://nodejs.org">Node.js</a>, the file <code>tools/modcheck.js</code> in the modding folder does the same check from a command line and also shows how many cards of each rarity your franchise got:</p>
 <pre><code>node tools/modcheck.js Mods/my-first-mod
@@ -506,7 +576,7 @@ node tools/modcheck.js Mods/my-first-mod --zip      (also makes my-first-mod-1.0
 <p>A good habit: after every change, open the Mods screen, then start a game and look at your cards in the Binder and your packs in the Supplier.</p>
 <p>Handy tricks for testing: in a game, <b>Manage, Supplier, Open now</b> buys and opens a pack at once. Starting a new game on another save slot keeps your real save safe.</p>
 
-<h2 id="limits">17. Limits</h2>
+<h2 id="limits">20. Limits</h2>
 <table>
 <tr><th>Per mod</th><th>Limit</th></tr>
 <tr><td>Franchises</td><td>12</td></tr>
@@ -519,7 +589,7 @@ node tools/modcheck.js Mods/my-first-mod --zip      (also makes my-first-mod-1.0
 <tr><td>Import: files in a zip / size of the zip unpacked</td><td>800 / 500 MB</td></tr>
 </table>
 
-<h2 id="faq">18. Troubleshooting</h2>
+<h2 id="faq">21. Troubleshooting</h2>
 <table>
 <tr><th>What you see</th><th>What to do</th></tr>
 <tr><td>My mod is not on the list</td><td>Is <code>mod.json</code> directly inside the mod's folder (not in a folder inside it)? In the desktop app press <b>Open Mods folder</b> to see which folder the game reads, then <b>Look again</b>.</td></tr>
@@ -534,7 +604,7 @@ node tools/modcheck.js Mods/my-first-mod --zip      (also makes my-first-mod-1.0
 <tr><td>I want to start over with mods</td><td>Use another save slot for a new game. A save keeps the mods list it has seen, so a clean slate is a new slot.</td></tr>
 </table>
 
-<h2 id="ref">19. Quick reference</h2>
+<h2 id="ref">22. Quick reference</h2>
 <pre><code>{
   "modApi": 1,                       // required, always 1
   "id": "my-mod", "name": "...", "version": "1.0.0",   // required

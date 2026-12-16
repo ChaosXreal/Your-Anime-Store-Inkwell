@@ -24,7 +24,7 @@ window.MAKER = (() => {
   X.takenFile = base => { let p = base, n = 2; const e = '.' + ext(base), stem = base.slice(0, -e.length); while (ST.D.files[p]) p = `${stem}-${n++}${e}`; return p; };
   X.dropFile = path => { if (!path || !ST.D.files[path]) return; if (URLS.has(path)) { URL.revokeObjectURL(URLS.get(path).url); URLS.delete(path); } delete ST.D.files[path]; };
   X.refs = () => { const m = ST.D.m, out = new Set(); const add = p => { if (typeof p === 'string') out.add(p); };
-    add(m.icon); add(m.script); for (const f of m.furniture || []) add(f.image); for (const f of m.franchises || []) { for (const c of f.characters || []) { add(c.image); add(c.figureImage); } for (const c of f.cards || []) add(c.image); for (const c of f.figures || []) add(c.image); }
+    add(m.icon); add(m.script); for (const p of m.scripts || []) add(p); const L = m.look || {}; add(L.css); add(L.font); add(L.titleImage); add(L.logoImage); for (const f of m.furniture || []) add(f.image); for (const f of m.franchises || []) { for (const c of f.characters || []) { add(c.image); add(c.figureImage); } for (const c of f.cards || []) add(c.image); for (const c of f.figures || []) add(c.image); }
     for (const chs of Object.values(m.pictures || {})) for (const v of Object.values(chs || {})) { add(v.card); add(v.figure); }
     for (const v of Object.values(m.sounds || {})) add(typeof v === 'string' ? v : v && v.file); add(typeof m.music === 'string' ? m.music : m.music && m.music.file); return out; };
   // clean up: files the maker made that nothing points to any more
@@ -65,7 +65,7 @@ window.MAKER = (() => {
   // ===== opening a project, and going back to the start screen =====
   // rec: a saved project; or { m, files } for a mod opened from a zip, a folder or an example; or nothing for a new one
   X.start = async function (rec, mount) {
-    ST.taken = await MKH.takenIds(rec && rec.pid); ST.msg = null; ST.step = 'about'; ST.fr = ST.ch = ST.pk = ST.rl = ST.ev = ST.tp = ST.pvFr = 0; ST.showProbs = false; ST.crop = null; ST.confirm = null; ST.saveState = '';
+    ST.animStep = null; ST.taken = await MKH.takenIds(rec && rec.pid); ST.msg = null; ST.step = 'about'; ST.fr = ST.ch = ST.pk = ST.rl = ST.ev = ST.tp = ST.pvFr = 0; ST.showProbs = false; ST.crop = null; ST.confirm = null; ST.saveState = '';
     if (!rec) X.blank();
     else {
       const files = {}; for (const [p, b] of Object.entries(rec.files || {})) files[p] = b instanceof Uint8Array ? b : new Uint8Array(b);
@@ -82,6 +82,7 @@ window.MAKER = (() => {
   };
   // older mods wrote automatic rules as a list; the Maker now draws every rule as blocks in the flowchart
   X.migrate = m => {
+    if (typeof m.script === 'string' && m.script) { m.scripts = m.scripts || []; if (!m.scripts.includes(m.script)) m.scripts.push(m.script); delete m.script; }
     if (!Array.isArray(m.triggers) || !m.triggers.length) { delete m.triggers; return; }
     const F = m.flow = m.flow && Array.isArray(m.flow.nodes) ? m.flow : { nodes: [], edges: [] }; F.edges = F.edges || []; const ids = new Set(F.nodes.map(n => n.id)); const uid = b => { let id = b.slice(0, 24), n = 2; while (ids.has(id)) { const suf = '-' + n++; id = b.slice(0, 24 - suf.length) + suf; } ids.add(id); return id; };
     let row = Math.max(0, ...F.nodes.map(n => (n.y || 0) / 170 + 1));
@@ -105,12 +106,12 @@ window.MAKER = (() => {
 
   // ===== drawing the window =====
   X.paintNav = () => { const n = ST.root && ST.root.querySelector('.mmnav'); if (n) n.innerHTML = navHtml(); };
-  X.paintFoot = () => { const f = ST.root && ST.root.querySelector('.mmfoot'); if (f) f.innerHTML = footHtml(); };
+  X.paintFoot = () => { const f = ST.root && ST.root.querySelector('.mmfoot'); if (!f) return; const old = f.querySelector('.mmprob'), ot = old && old.textContent; f.innerHTML = footHtml(); const nw = f.querySelector('.mmprob'); if (nw && ot && ot !== nw.textContent) nw.classList.add('pulse'); };
   const stepBadge = id => { const s = X.steps[id]; return s && s.badge ? s.badge() : ''; };
-  const ICONS = { about: 'M4 6h16M4 12h16M4 18h10', shows: 'M4 5h16v11H4zM8 20h8M12 16v4', packs: 'M5 8l7-4 7 4v8l-7 4-7-4zM5 8l7 4 7-4M12 12v8', shoppers: 'M12 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM5 20c0-4 3-6 7-6s7 2 7 6', furniture: 'M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3M3 11h18v5H3zM6 16v3M18 16v3', pics: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9.5h.01', progress: 'M4 19V9M10 19V5M16 19v-7M22 19H2', look: 'M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2-.6-1.2.2-2.5 1.5-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', rules: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6', sounds: 'M5 9v6h4l5 4V5L9 9zM17.5 9a4 4 0 010 6', flow: 'M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h4a2 2 0 012 2V14', events: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18', trophies: 'M8 4h8v5a4 4 0 01-8 0zM8 6H4v1a3 3 0 003 3M16 6h4v1a3 3 0 01-3 3M12 13v4M8 20h8', preview: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z', finish: 'M5 12l5 5 9-10' };
-  const GROUPS = [['Content', ['about', 'shows', 'packs', 'shoppers', 'furniture', 'pics']], ['Game', ['rules', 'progress', 'look', 'sounds']], ['Logic', ['flow', 'events', 'trophies']], ['Finish', ['preview', 'finish']]];
+  const ICONS = { about: 'info', shows: 'television-simple', packs: 'package', shoppers: 'users-three', furniture: 'armchair', pics: 'image', convert: 'arrows-clockwise', rules: 'sliders-horizontal', progress: 'chart-line-up', look: 'paint-brush', words: 'text-aa', sounds: 'speaker-high', flow: 'flow-arrow', events: 'calendar-star', trophies: 'trophy', code: 'code', preview: 'eye', finish: 'flag-checkered' };
+  const GROUPS = [['Content', ['about', 'shows', 'packs', 'shoppers', 'furniture', 'pics']], ['The game', ['convert', 'rules', 'progress', 'look', 'words', 'sounds']], ['Logic', ['flow', 'events', 'trophies', 'code']], ['Finish', ['preview', 'finish']]];
   X.GROUPS = GROUPS;
-  const navHtml = () => GROUPS.map(([g, ids]) => `<div class="mmgroup">${g}</div>` + ids.filter(id => X.steps[id]).map(id => `<button class="mmstep ${ST.step === id ? 'on' : ''}" data-a="step" data-id="${id}"><svg class="mmsi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[id] || ICONS.about}"/></svg><span class="mmsl">${X.steps[id].label}</span>${stepBadge(id)}</button>`).join('')).join('');
+  const navHtml = () => GROUPS.map(([g, ids]) => `<div class="mmgroup">${g}</div>` + ids.filter(id => X.steps[id]).map(id => `<button class="mmstep ${ST.step === id ? 'on' : ''}" data-a="step" data-id="${id}">${pi(ICONS[id] || 'info', 20)}<span class="mmsl">${X.steps[id].label}</span>${stepBadge(id)}</button>`).join('')).join('');
   const footHtml = () => {
     const p = ST.probs, ne = p.errors.length, nw = p.warnings.length, D = ST.D;
     return `<button class="mmprob ${ne ? 'bad' : nw ? 'warn' : 'ok'}" data-a="probs">${ne ? `${ne} thing${ne > 1 ? 's' : ''} to fix` : nw ? `Looks good · ${nw} note${nw > 1 ? 's' : ''}` : 'Everything looks good'}</button>
@@ -120,12 +121,12 @@ window.MAKER = (() => {
   };
   X.render = () => {
     const r = ST.root; if (!r) return; const st = X.steps[ST.step], sc = r.querySelector('.mmmain'), top = sc ? sc.scrollTop : 0;
-    let msg = ST.msg ? `<div class="mmmsg ${ST.msg.bad ? 'bad' : 'good'}">${esc(ST.msg.text)}</div>` : '';
+    if (ST.msg) { if (window.SITE) SITE.toast(ST.msg.text, ST.msg.bad ? 'bad' : 'good', ST.msg.bad ? 7000 : 5200); ST.msg = null; } let msg = '';
     let probs = ''; if (ST.showProbs) { const p = ST.probs; probs = `<div class="mmprobs"><b>${p.errors.length ? 'Fix these first' : 'No problems'}</b><ul>${p.errors.map(e => `<li class="bad">${esc(e)}</li>`).join('')}${p.warnings.map(e => `<li class="warn">${esc(e)}</li>`).join('')}</ul></div>`; }
-    r.innerHTML = `<div class="mmwin"><div class="mmtop"><button class="btn ghost" data-a="close" title="Back to your mods (everything is already saved)">\u2190 My mods</button><b class="mmbrand">Mod Maker</b><span class="mmname">${esc(ST.D.m.name || 'Untitled')}</span><span class="mmgrow"></span><button class="btn ghost" data-a="guide">Guide</button></div>
+    r.innerHTML = `<div class="mmwin"><div class="mmtop"><button class="btn ghost" data-a="close" title="Back to your mods (everything is already saved)">${pi('arrow-left', 15)} My mods</button><b class="mmbrand">Mod Maker</b><span class="mmname">${esc(ST.D.m.name || 'Untitled')}</span><span class="mmgrow"></span><button class="btn ghost" data-a="guide">Guide</button></div>
       <div class="mmbody"><nav class="mmnav">${navHtml()}</nav><main class="mmmain ${st.full ? 'full' : ''}">${msg}${probs}${st.full ? '' : `<h2 class="mmh2">${st.title || st.label}</h2>${st.intro ? `<p class="mmintro">${st.intro}</p>` : ''}`}${st.html()}</main></div>
       <div class="mmfoot">${footHtml()}</div>${ST.crop ? X.cropHtml() : ''}</div>`;
-    const m = r.querySelector('.mmmain'); if (m) m.scrollTop = top;
+    const m = r.querySelector('.mmmain'); if (m) { m.scrollTop = top; if (ST.animStep !== ST.step) { m.classList.add('mmenter'); ST.animStep = ST.step; m.scrollTop = 0; } }
     if (st.after) st.after(); X.drawLooks(); if (ST.crop) X.cropAfter();
   };
   X.drawLooks = () => { for (const cv of ST.root.querySelectorAll('canvas[data-look]')) X.drawLook(cv); };
@@ -148,7 +149,7 @@ window.MAKER = (() => {
     return v;
   };
   X.onInput = e => {
-    const t = e.target; if (!t.dataset || !t.dataset.b) { if (t.dataset && t.dataset.live === 'cropzoom') X.cropZoom(+t.value); return; }
+    const t = e.target; for (const h of X.inputHooks) { if (h(t)) return; } if (!t.dataset || !t.dataset.b) { if (t.dataset && t.dataset.live === 'cropzoom') X.cropZoom(+t.value); return; }
     if (/^franchises\.\d+\.characters\.\d+\.name$/.test(t.dataset.b)) { const ks = t.dataset.b.split('.'), f = ST.D.m.franchises[+ks[1]], c = f.characters[+ks[3]]; X.renameChar(f, c, t.value); X.touch(); return; }
     const v = parse(t); const opt = t.dataset.opt; if (v === undefined || (opt && (v === '' || (Array.isArray(v) && !v.length)))) setPath(ST.D.m, t.dataset.b, null, true); else setPath(ST.D.m, t.dataset.b, v);
     if (t.type === 'range') { const s = ST.root.querySelector(`[data-show="${CSS.escape(t.dataset.b)}"]`); if (s) s.textContent = X.fmt(+t.value, s.dataset.fmt); }
@@ -171,6 +172,7 @@ window.MAKER = (() => {
     const nm = ST.root && ST.root.querySelector('.mmtile.on .mmtn'); if (nm) nm.textContent = name;
   };
   X.afterInput = [];
+  X.hotkeys = true; window.addEventListener('keydown', e => { if (!ST.root) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); X.saveProj().then(() => { if (window.SITE) SITE.toast('Saved. It saves by itself too.', 'good', 1800); }); } }); X.inputHooks = X.inputHooks || [];
   X.curShow = () => ST.D.m.franchises[ST.fr] || null;
   X.curChar = () => { const f = X.curShow(); return f && f.characters[ST.ch] || null; };
 
@@ -191,7 +193,8 @@ window.MAKER = (() => {
   X.buildFiles = () => {
     X.gc(); const D = ST.D, m = JSON.parse(JSON.stringify(D.m)); (function clean(o) { if (Array.isArray(o)) { o.forEach(clean); return; } if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (o[k] === undefined || o[k] === null || (typeof o[k] === 'string' && o[k] === '' && !['name', 'title', 'text', 'toast', 'id'].includes(k) && k !== 'version')) delete o[k]; else clean(o[k]); } })(m);
     (function prune(o) { if (Array.isArray(o)) { o.forEach(prune); return; } if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) { prune(o[k]); if (!Object.keys(o[k]).length) delete o[k]; } else prune(o[k]); } })(m);
-    for (const k of ['franchises', 'packs', 'triggers', 'events', 'trophies']) if (Array.isArray(m[k]) && !m[k].length) delete m[k];
+    if (m.start) { for (const k of ['packs', 'cards']) if (Array.isArray(m.start[k]) && !m.start[k].length) delete m.start[k]; if (!Object.keys(m.start).length) delete m.start; }
+    for (const k of ['franchises', 'packs', 'triggers', 'events', 'trophies', 'scripts']) if (Array.isArray(m[k]) && !m[k].length) delete m[k];
     for (const k of ['pictures', 'rarities', 'balance', 'sounds', 'basePacks']) if (m[k] && !Object.keys(m[k]).length) delete m[k];
     if (m.names && !(m.names.customers || []).length) delete m.names;
     const files = { 'mod.json': new TextEncoder().encode(JSON.stringify(m, null, 2) + '\n') }; for (const [p, b] of Object.entries(D.files)) files[p] = b; return files;
@@ -203,7 +206,7 @@ window.MAKER = (() => {
       if (!dir) { alert('Next, choose the Mods folder of Your Anime Shop. (It is the folder named "Mods" next to Your Anime Shop.exe.)'); dir = await MKH.chooseModsDir(); if (!dir) { ST.busy = false; return; } }
       const files = X.buildFiles(), folder = D.m.id; await MKH.install(folder, files);
       if (D.installedAs && D.installedAs !== folder) { try { await MKH.uninstall(D.installedAs); } catch (e) { } }
-      D.installedAs = folder; D.exported = true; await X.saveProj();
+      D.installedAs = folder; D.exported = true; await X.saveProj(); if (window.SITE) SITE.confetti(120);
       ST.msg = { text: `Put "${D.m.name}" in the game's Mods folder. Open the game and choose Start Game or Continue: it is switched on. (Folder: ${dir})` };
     } catch (e) { ST.msg = { bad: true, text: 'Could not put it in the game: ' + e.message }; }
     ST.busy = false; X.render();
@@ -211,7 +214,7 @@ window.MAKER = (() => {
   X.acts.changedir = async () => { const d = await MKH.chooseModsDir(); if (d) { ST.msg = { text: 'The game’s Mods folder is now ' + d }; X.render(); } };
   X.zip = async function () {
     const r = X.validate(); if (r.errors.length) { ST.showProbs = true; X.render(); return; }
-    try { const files = X.buildFiles(), blob = await ZIP.write(files), name = `${ST.D.m.id}-${ST.D.m.version}.zip`; MKH.download(blob, name); ST.D.exported = true; ST.msg = { text: `Made ${name}. Send it to anyone: in the game they choose Mods, then "Add a mod (.zip)".` }; }
+    try { const files = X.buildFiles(), blob = await ZIP.write(files), name = `${ST.D.m.id}-${ST.D.m.version}.zip`; MKH.download(blob, name); ST.D.exported = true; if (window.SITE) SITE.confetti(90); ST.msg = { text: `Made ${name}. Send it to anyone: in the game they choose Mods, then "Add a mod (.zip)".` }; }
     catch (e) { ST.msg = { bad: true, text: 'Could not make the zip: ' + e.message }; }
     X.render();
   };

@@ -191,7 +191,7 @@ const DB = (() => {
 // franchises that can be picked right now (mods add to this list; franchises of a switched-off mod leave it)
 DB.FRA = DB.FR.filter(f => f.feat);
 DB.rndFr = (r = Math.random) => DB.FRA[Math.floor(r() * DB.FRA.length)].i;
-DB.favFr = () => { const mods = DB.FRA.filter(f => f.mod), base = DB.FRA.filter(f => !f.mod); if (mods.length && Math.random() < Math.min(0.4, 1.5 * mods.length / DB.FRA.length)) return mods[Math.floor(Math.random() * mods.length)].i; return Math.random() < 0.15 ? 0 : base[Math.floor(Math.pow(Math.random(), 1.4) * base.length)].i; };
+DB.favFr = () => { const mods = DB.FRA.filter(f => f.mod), base = DB.FRA.filter(f => !f.mod); if (!base.length) return DB.rndFr(); if (mods.length && Math.random() < Math.min(0.4, 1.5 * mods.length / DB.FRA.length)) return mods[Math.floor(Math.random() * mods.length)].i; return Math.random() < 0.15 ? base[0].i : base[Math.floor(Math.pow(Math.random(), 1.4) * base.length)].i; };
 
 function charLook(name) {
   if (LOOKS[name]) return LOOKS[name];

@@ -12,6 +12,7 @@
 
   // ===== 4. Game rules =====
   const BAL = [
+    ['cardValue', 'How much cards are worth', 0.25, 4, 0.05, 1, 'x'], ['figureValue', 'How much figurines are worth', 0.25, 4, 0.05, 1, 'x'], ['maxStaff', 'Most employees you can hire', 2, 16, 1, 8, ''],
     ['timeSpeed', 'How fast the day goes by', 0.25, 4, 0.05, 1, 'x'], ['startingStorage', 'Storage boxes you start with', 12, 60, 4, 12, ''], ['startingMoney', 'Money you start a new game with', 0, 20000, 100, 1000, '$'], ['customerRate', 'How many shoppers come', 0.25, 4, 0.05, 1, 'x'], ['customerSpend', 'How much shoppers are willing to pay', 0.5, 2, 0.05, 1, 'x'],
     ['packCost', 'What the supplier charges for packs', 0.25, 4, 0.05, 1, 'x'], ['rent', 'Rent', 0, 5, 0.05, 1, 'x'], ['wages', 'What your staff are paid', 0, 5, 0.05, 1, 'x'], ['xp', 'How fast the shop levels up', 0.1, 5, 0.1, 1, 'x'], ['packLuck', 'Luck when opening packs', 0.5, 3, 0.05, 1, 'x'],
   ];

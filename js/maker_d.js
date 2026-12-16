@@ -69,8 +69,8 @@
     if (at) { n.x = Math.round(at[0] - W / 2); n.y = Math.round(at[1] - 20); }
     else if (s && kind !== 'trigger') { n.x = (s.x || 0) + W + 70; n.y = s.y || 0; while (f.nodes.some(o => Math.abs(o.x - n.x) < 60 && Math.abs(o.y - n.y) < 70)) n.y += 90; }
     else { const c = X.fcViewCenter(); n.x = Math.round(c[0] - W / 2); n.y = Math.round(c[1] - 40); while (f.nodes.some(o => Math.abs(o.x - n.x) < 60 && Math.abs(o.y - n.y) < 60)) { n.x += 30; n.y += 30; } }
-    f.nodes.push(n);
-    if (kind !== 'trigger' && s && s.id !== n.id) { const p = from && from._port || freePort(s); if (p) f.edges.push({ from: s.id, port: p, to: n.id }); }
+    f.nodes.push(n); FC.pop = n.id;
+    if (kind !== 'trigger' && s && s.id !== n.id) { const p = from && from._port || freePort(s); if (p) { const ed = { from: s.id, port: p, to: n.id }; f.edges.push(ed); FC.fresh = ed; } }
     FC.sel = n.id; FC.edge = null; X.touch(); X.fcReveal(n); X.fcDraw(); X.fcInspect(); return n;
   };
   // keep a new block inside the visible canvas
@@ -131,7 +131,7 @@
 
   // ----- drawing
   const faceHtml = n => { const [kn] = KINDS[n.kind] || ['?'], ps = ports(n);
-    return `<div class="fcn k-${n.kind} ${FC.sel === n.id ? 'sel' : ''}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${W}px;min-height:${nodeH(n)}px">
+    return `<div class="fcn k-${n.kind} ${FC.sel === n.id ? 'sel' : ''} ${FC.pop === n.id ? 'pop' : ''}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${W}px;min-height:${nodeH(n)}px">
       <div class="fch"><i></i><b>${kn}</b>${n.note ? `<span class="fcnote">${esc(n.note)}</span>` : ''}<button class="fcx" data-fc="del" title="Delete this block">\u00d7</button></div>
       <div class="fcb">${esc(X.fcSummary(n))}</div>
       ${n.kind === 'trigger' ? '' : '<span class="fcin" title="Drop an arrow here"></span>'}
@@ -147,16 +147,16 @@
     const v = ST.root && ST.root.querySelector('.fcview'); if (!v) return; const f = flow(), w = v.querySelector('.fcworld');
     w.style.transform = `translate(${FC.x}px,${FC.y}px) scale(${FC.z})`;
     v.querySelector('.fcnodes').innerHTML = f.nodes.map(faceHtml).join('');
-    X.fcEdges(); const h = v.querySelector('.fchint'); if (h) h.style.display = f.nodes.length ? 'none' : '';
+    FC.pop = null; X.fcEdges(); const h = v.querySelector('.fchint'); if (h) h.style.display = f.nodes.length ? 'none' : '';
   };
   X.fcEdges = () => {
     const v = ST.root && ST.root.querySelector('.fcview'); if (!v) return; const f = flow(), by = new Map(f.nodes.map(n => [n.id, n])); let h = '';
     f.edges.forEach((e, i) => { const a = by.get(e.from), b = by.get(e.to); if (!a || !b) return; const d = edgePath(a, b, e.port || 'out'), on = FC.edge === i, k = e.port === 'yes' ? 'yes' : e.port === 'no' ? 'no' : 'n', col = k === 'yes' ? '#16a34a' : k === 'no' ? '#dc2626' : '#2c4a5c';
-      h += `<path class="fce ${on ? 'sel' : ''}" d="${d}" style="stroke:${col}" marker-end="url(#fca-${k})"/><path class="fchit" d="${d}" data-e="${i}"/>`;
+      h += `<path class="fce ${on ? 'sel' : ''} ${FC.fresh === e ? 'fresh' : ''}" d="${d}" style="stroke:${col}" marker-end="url(#fca-${k})"/><path class="fchit" d="${d}" data-e="${i}"/>`;
       if (on) { const mx = Math.max(a.x + W + 20, (a.x + W + b.x) / 2), my = (portY(a, e.port || 'out') + b.y + PORT0) / 2; h += `<g class="fcxg" data-e="${i}" transform="translate(${mx},${my})"><circle r="11"/><path d="M-4,-4L4,4M4,-4L-4,4"/></g>`; } });
     if (FC.tmp) h += `<path class="fce tmp" d="${FC.tmp.d || ''}" marker-end="url(#fca-n)"/>`;
     const defs = ['n:#2c4a5c', 'yes:#16a34a', 'no:#dc2626'].map(q => { const [k, c] = q.split(':'); return `<marker id="fca-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`; }).join('');
-    const s = v.querySelector('.fcsvg'); s.innerHTML = `<defs>${defs}</defs>` + h;
+    const s = v.querySelector('.fcsvg'); s.innerHTML = `<defs>${defs}</defs>` + h; for (const p of s.querySelectorAll('.fce.fresh')) p.style.setProperty('--len', p.getTotalLength() + 4); if (FC.fresh) { const fe = FC.fresh; setTimeout(() => { if (FC.fresh === fe) { FC.fresh = null; const el = ST.root && ST.root.querySelector('.fce.fresh'); if (el) el.classList.remove('fresh'); } }, 600); }
   };
   X.fcRefreshNode = id => { const n = node(id), el = ST.root.querySelector(`.fcn[data-id="${id}"]`); if (!n || !el) return; const tmp = document.createElement('div'); tmp.innerHTML = faceHtml(n); el.replaceWith(tmp.firstChild); X.fcEdges(); };
   X.fcFit = () => { const v = ST.root.querySelector('.fcview'), f = flow(); if (!v || !f.nodes.length) { FC.x = 40; FC.y = 30; FC.z = 1; return X.fcDraw(); } const r = v.getBoundingClientRect(); const x0 = Math.min(...f.nodes.map(n => n.x)), y0 = Math.min(...f.nodes.map(n => n.y)), x1 = Math.max(...f.nodes.map(n => n.x + W)), y1 = Math.max(...f.nodes.map(n => n.y + nodeH(n))); const z = Math.max(0.3, Math.min(1.0, Math.min((r.width - 60) / (x1 - x0), (r.height - 60) / (y1 - y0)))); FC.z = z; FC.x = (r.width - (x1 - x0) * z) / 2 - x0 * z; FC.y = Math.max(20, (r.height - (y1 - y0) * z) / 2 - y0 * z); if (x1 - x0 > (r.width - 60) / 0.62) { FC.z = z = Math.max(z, 0.62); FC.x = 30 - x0 * z; FC.y = 30 - y0 * z; } X.fcDraw(); };
@@ -177,7 +177,7 @@
       if (e.target.closest('.fcx')) { FC.sel = nd.dataset.id; X.acts.fcdel(); return; }
       v.setPointerCapture(e.pointerId);
       if (port && nd) { const n = node(nd.dataset.id); snap(); FC.undo.pop(); drag = { t: 'link', from: n, port: port.dataset.port, moved: false }; FC.tmp = { d: '' }; e.preventDefault(); return; }
-      if (nd) { const n = node(nd.dataset.id); FC.sel = n.id; FC.edge = null; drag = { t: 'move', n, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y, moved: false, saved: false }; v.querySelectorAll('.fcn.sel').forEach(x => x.classList.remove('sel')); nd.classList.add('sel'); X.fcInspect(); X.fcEdges(); return; }
+      if (nd) { const n = node(nd.dataset.id); FC.sel = n.id; FC.edge = null; nd.classList.remove('ping'); void nd.offsetWidth; nd.classList.add('ping'); drag = { t: 'move', n, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y, moved: false, saved: false }; v.querySelectorAll('.fcn.sel').forEach(x => x.classList.remove('sel')); nd.classList.add('sel'); X.fcInspect(); X.fcEdges(); return; }
       if (eh) { FC.edge = +eh.dataset.e; FC.sel = null; X.fcDraw(); X.fcInspect(); drag = null; return; }
       drag = { t: 'pan', sx: e.clientX, sy: e.clientY, ox: FC.x, oy: FC.y, moved: false };
     });
@@ -193,7 +193,7 @@
       if (d.t === 'pan' && !d.moved) { FC.sel = null; FC.edge = null; X.fcDraw(); X.fcInspect(); }
       if (d.t === 'link') {
         FC.tmp = null; v.querySelectorAll('.fcn.drop').forEach(x => x.classList.remove('drop')); const t = document.elementFromPoint(e.clientX, e.clientY), tn = t && t.closest && t.closest('.fcn'), f = flow();
-        if (tn && tn.dataset.id !== d.from.id && !tn.classList.contains('k-trigger')) { const ex = f.edges.some(q => q.from === d.from.id && (q.port || 'out') === d.port && q.to === tn.dataset.id); if (!ex) { snap(); f.edges.push({ from: d.from.id, port: d.port, to: tn.dataset.id }); X.touch(); } X.fcEdges(); }
+        if (tn && tn.dataset.id !== d.from.id && !tn.classList.contains('k-trigger')) { const ex = f.edges.some(q => q.from === d.from.id && (q.port || 'out') === d.port && q.to === tn.dataset.id); if (!ex) { snap(); const ed = { from: d.from.id, port: d.port, to: tn.dataset.id }; f.edges.push(ed); FC.fresh = ed; X.touch(); } X.fcEdges(); }
         else if (d.moved) { // let go on empty space: offer to make a block right there
           const [wx, wy] = toWorld(e.clientX, e.clientY), r = v.getBoundingClientRect(); FC.menu = { from: d.from, port: d.port, at: [wx, wy] }; const pop = v.querySelector('.fcpop'); pop.innerHTML = `<div class="fcpoph">Add a block here</div>${['do', 'check', 'wait', 'random'].map(k => `<button data-a="fcpopadd" data-kind="${k}"><i class="k-${k}"></i>${KINDS[k][0]}<span>${KINDS[k][1]}</span></button>`).join('')}`; pop.style.left = Math.min(r.width - 230, Math.max(6, e.clientX - r.left)) + 'px'; pop.style.top = Math.min(r.height - 200, Math.max(6, e.clientY - r.top)) + 'px'; pop.style.display = 'block'; X.fcEdges();
         } else X.fcEdges();

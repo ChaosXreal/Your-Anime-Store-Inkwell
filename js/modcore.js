@@ -2,7 +2,7 @@
 // Pure functions only (no game state), so the same file runs in the game and in tools/modcheck.js.
 const MODCORE = (() => {
   const API = 1;
-  const LIM = { customers: 12, furniture: 20, flowNodes: 150, flowEdges: 300, tips: 40, triggers: 30, events: 8, trophies: 30, franchises: 12, chars: 60, cards: 400, figs: 300, packs: 12, imgBytes: 6e6, sndBytes: 6e6, musicBytes: 30e6, scriptBytes: 400e3, names: 400, text: 600 };
+  const LIM = { scripts: 8, textRules: 300, startPacks: 10, cssBytes: 200e3, fontBytes: 8e6, customers: 12, furniture: 20, flowNodes: 150, flowEdges: 300, tips: 40, triggers: 30, events: 8, trophies: 30, franchises: 12, chars: 60, cards: 400, figs: 300, packs: 12, imgBytes: 6e6, sndBytes: 6e6, musicBytes: 30e6, scriptBytes: 400e3, names: 400, text: 600 };
   const ID_RE = /^[a-z0-9]{1,16}(-[a-z0-9]{1,16})*$/, MODID_RE = /^[a-z0-9]{2,16}(-[a-z0-9]{1,16})*$/;
   const IMG_EXT = /\.(png|jpe?g|webp|gif)$/i, SND_EXT = /\.(ogg|mp3|wav|m4a|opus)$/i;
   const SLOTS = ['COM', 'UNC', 'RARE', 'HIGH', 'ELITE'];
@@ -14,9 +14,10 @@ const MODCORE = (() => {
   const TESTS = ['level', 'money', 'day', 'everyDays', 'chance', 'var', 'owns', 'packs', 'hour', 'weekend', 'season', 'reputation', 'shopOpen'];
   const ACTS_ALL = ['toast', 'money', 'xp', 'giveCard', 'giveFigure', 'givePacks', 'setVar', 'spawn', 'hype', 'sound', 'trophy', 'shop', 'event'];
   const OPS = ['>=', '<=', '=', '>', '<'];
+  const BASE_FURN = ['shelf', 'rack', 'glass', 'cards', 'vault', 'plant', 'standee', 'luckycat', 'bench', 'neon', 'tv', 'arcade', 'poster', 'sofa', 'camera', 'photowall', 'trophy', 'counter', 'storage', 'table', 'sign'];
   const WHEN = ['start', 'dayStart', 'dayEnd', 'packOpened', 'sale', 'levelUp'], ACTIONS = ['toast', 'money', 'xp', 'giveCard', 'giveFigure', 'givePacks'], TROPHY_WHEN = ['collect', 'packsOpened', 'money', 'level', 'owns', 'daysPlayed', 'sales'];
   const EVENTS = ['door', 'step', 'pickup', 'drop', 'stock', 'scan', 'register', 'coin', 'error', 'menu', 'open', 'close', 'tear', 'shake', 'flip', 'reveal', 'truck', 'angry', 'happy', 'levelup', 'buy', 'page', 'tap', 'shutter', 'horn', 'boom', 'sip', 'legendary'];
-  const BALANCE = { timeSpeed: [0.25, 4, 'mul'], startingStorage: [12, 60, 'last'], startingMoney: [0, 100000, 'last'], customerRate: [0.25, 4, 'mul'], customerSpend: [0.5, 2, 'mul'], packCost: [0.25, 4, 'mul'], rent: [0, 5, 'mul'], wages: [0, 5, 'mul'], xp: [0.1, 10, 'mul'], packLuck: [0.5, 3, 'mul'] };
+  const BALANCE = { cardValue: [0.1, 10, 'mul'], figureValue: [0.1, 10, 'mul'], maxStaff: [1, 16, 'last'], timeSpeed: [0.25, 4, 'mul'], startingStorage: [12, 60, 'last'], startingMoney: [0, 100000, 'last'], customerRate: [0.25, 4, 'mul'], customerSpend: [0.5, 2, 'mul'], packCost: [0.25, 4, 'mul'], rent: [0, 5, 'mul'], wages: [0, 5, 'mul'], xp: [0.1, 10, 'mul'], packLuck: [0.5, 3, 'mul'] };
   // how many cards each kind of character gets (the numbers are rarity levels 0 Common … 9 One of a Kind)
   const TIER_CARDS = { 5: [9, 8, 7, 5, 4, 3, 2, 1, 0, 0], 4: [6, 5, 4, 3, 2, 1, 0, 0], 3: [4, 3, 2, 1, 0, 0], 2: [3, 1, 0, 0], 1: [2, 0, 0] };
   const TIER_FIGS = { 5: 4, 4: 3, 3: 2, 2: 1, 1: 1 };
@@ -46,7 +47,7 @@ const MODCORE = (() => {
       if (files[p] > max) { err(`${what}: "${p}" is ${(files[p] / 1e6).toFixed(1)} MB; the limit is ${(max / 1e6).toFixed(0)} MB.`); return false; }
       return true;
     };
-    const known = ['customers', 'changeCustomers', 'furniture', 'look', 'levels', 'unlocks', 'flow', 'modApi', 'id', 'name', 'version', 'author', 'description', 'icon', 'franchises', 'packs', 'basePacks', 'pictures', 'rarities', 'balance', 'names', 'sounds', 'music', 'script', 'triggers', 'events', 'trophies', 'homepage', 'license', 'maker'];
+    const known = ['disable', 'changeFurniture', 'text', 'start', 'scripts', 'customers', 'changeCustomers', 'furniture', 'look', 'levels', 'unlocks', 'flow', 'modApi', 'id', 'name', 'version', 'author', 'description', 'icon', 'franchises', 'packs', 'basePacks', 'pictures', 'rarities', 'balance', 'names', 'sounds', 'music', 'script', 'triggers', 'events', 'trophies', 'homepage', 'license', 'maker'];
     for (const k of Object.keys(m)) if (!known.includes(k)) warn(`Unknown setting "${k}" in mod.json (ignored). Check the spelling.`);
     if (m.modApi !== API) err(`"modApi" must be ${API} (this game understands mod format ${API}).`);
     if (typeof m.id !== 'string' || !MODID_RE.test(m.id)) err('"id" is required: 2 to 16 lowercase letters or numbers, with optional dashes between parts (example: "neon-bakery").');
@@ -324,14 +325,79 @@ const MODCORE = (() => {
       const L = m.look;
       if (!L || typeof L !== 'object' || Array.isArray(L)) err('"look" must be an object.');
       else {
-        for (const k of Object.keys(L)) if (!['colors', 'world', 'titleHue', 'logo', 'tips'].includes(k)) warn(`look: unknown setting "${k}" (ignored).`);
+        for (const k of Object.keys(L)) if (!['colors', 'world', 'titleHue', 'logo', 'tips', 'css', 'font', 'titleImage', 'logoImage', 'currency'].includes(k)) warn(`look: unknown setting "${k}" (ignored).`);
         if (L.colors != null) { if (typeof L.colors !== 'object') err('look.colors must be an object.'); else for (const [k, v] of Object.entries(L.colors)) { if (!['window', 'border', 'button', 'accent', 'text'].includes(k)) warn(`look.colors: unknown colour "${k}" (ignored).`); else if (!okColor(v)) err(`look.colors "${k}" must look like "#ff8800".`); } }
         if (L.world != null) { const w = L.world; if (typeof w !== 'object') err('look.world must be an object.'); else { if (w.hue != null && !num(w.hue, 0, 360)) err('look.world "hue" must be from 0 to 360.'); if (w.saturation != null && !num(w.saturation, 0, 2)) err('look.world "saturation" must be from 0 to 2.'); if (w.brightness != null && !num(w.brightness, 0.5, 1.5)) err('look.world "brightness" must be from 0.5 to 1.5.'); } }
         if (L.titleHue != null && !num(L.titleHue, 0, 360)) err('look "titleHue" must be from 0 to 360.');
         if (L.logo != null) { if (typeof L.logo !== 'object') err('look.logo must be an object.'); else for (const [k, v] of Object.entries(L.logo)) { if (!['line1', 'line2', 'line3', 'tagline', 'copyright', 'pageTitle'].includes(k)) warn(`look.logo: unknown setting "${k}" (ignored).`); else if (typeof v !== 'string' || v.length > 60) err(`look.logo "${k}" must be text of up to 60 characters.`); } }
         if (L.tips != null && (!Array.isArray(L.tips) || L.tips.length > LIM.tips || L.tips.some(t => typeof t !== 'string' || !clean(t, 160)))) err(`look.tips must be a list of up to ${LIM.tips} short sentences.`);
+        if (L.css != null) { if (fileOK(L.css, 'look "css"', /\.css$/i, LIM.cssBytes)) info.css = true; }
+        if (L.font != null) { if (fileOK(L.font, 'look "font"', /\.(ttf|otf|woff2?)$/i, LIM.fontBytes)) info.font = true; }
+        for (const k of ['titleImage', 'logoImage']) if (L[k] != null && fileOK(L[k], `look "${k}"`, IMG_EXT, LIM.imgBytes)) info.pictures++;
+        if (L.currency != null && (typeof L.currency !== 'string' || !L.currency.trim() || L.currency.length > 4)) err('look "currency" must be a short symbol of 1 to 4 characters, like "\u00a5".');
         info.look = true;
       }
+    }
+    // ---- changing the game's own furniture
+    if (m.changeFurniture != null) {
+      if (!m.changeFurniture || typeof m.changeFurniture !== 'object' || Array.isArray(m.changeFurniture)) err('"changeFurniture" must be an object like { "shelf": { "price": 100 } }.');
+      else for (const [k, v] of Object.entries(m.changeFurniture)) {
+        if (!BASE_FURN.includes(k)) { err(`changeFurniture: "${k}" is not a piece of furniture of the game. Choose from ${BASE_FURN.join(', ')}.`); continue; }
+        if (!v || typeof v !== 'object') { err(`changeFurniture "${k}" must be an object.`); continue; }
+        for (const [kk, vv] of Object.entries(v)) {
+          if (kk === 'name' || kk === 'description') { if (typeof vv !== 'string' || !clean(vv, 120)) err(`changeFurniture "${k}": "${kk}" must be text.`); }
+          else if (kk === 'price') { if (!num(vv, 1, 100000)) err(`changeFurniture "${k}": "price" must be from 1 to 100000.`); }
+          else if (kk === 'level') { if (!(Number.isInteger(vv) && vv >= 1 && vv <= 13)) err(`changeFurniture "${k}": "level" must be 1 to 13.`); }
+          else if (kk === 'decor') { if (!num(vv, 0, 50)) err(`changeFurniture "${k}": "decor" must be from 0 to 50.`); }
+          else if (kk === 'patience') { if (!num(vv, 0, 0.5)) err(`changeFurniture "${k}": "patience" must be from 0 to 0.5.`); }
+          else if (kk === 'luck') { if (!num(vv, 0, 0.15)) err(`changeFurniture "${k}": "luck" must be from 0 to 0.15.`); }
+          else if (kk === 'max') { if (!(Number.isInteger(vv) && vv >= 1 && vv <= 20)) err(`changeFurniture "${k}": "max" must be 1 to 20.`); }
+          else warn(`changeFurniture "${k}": unknown setting "${kk}" (ignored). Use name, description, price, level, decor, patience, luck, max.`);
+        }
+        info.balance++;
+      }
+    }
+    // ---- turning off the game's own content (a total conversion)
+    if (m.disable != null) {
+      const D = m.disable;
+      if (!D || typeof D !== 'object' || Array.isArray(D)) err('"disable" must be an object like { "shows": true }.');
+      else {
+        for (const k of Object.keys(D)) if (!['shows', 'shoppers', 'furniture', 'packs', 'collectors'].includes(k)) warn(`disable: unknown setting "${k}" (ignored).`);
+        const listOrAll = (k, valid, what) => { const v = D[k]; if (v == null || v === true || v === false) return; if (!Array.isArray(v) || !v.length) { err(`disable "${k}" must be true, or a list of ${what}.`); return; } for (const x of v) if (!valid(x)) err(`disable "${k}": "${x}" is not one of the game's ${what}.`); };
+        listOrAll('shows', x => typeof x === 'string' && DB.FRkey[x] && !DB.FRkey[x].mod, 'shows (franchise keys like "rezero")');
+        listOrAll('shoppers', x => BASE_CUSTOMERS.includes(x), 'shoppers');
+        listOrAll('furniture', x => BASE_FURN.includes(x) && !['counter', 'storage', 'table', 'sign'].includes(x), 'furniture pieces you can buy');
+        listOrAll('packs', x => !!basePackSku(x), 'packs');
+        if (D.collectors != null && typeof D.collectors !== 'boolean') err('disable "collectors" must be true or false.');
+        if (D.shows === true || (Array.isArray(D.shows) && D.shows.length >= DB.FR.filter(f => f.feat && !f.mod).length)) { if (!(m.franchises || []).length) err('You turned off all of the game\'s shows, so your mod needs at least one show of its own (a franchise), or players would have nothing to collect.'); }
+        info.disable = true;
+      }
+    }
+    // ---- a different starting point
+    if (m.start != null) {
+      const S0 = m.start;
+      if (!S0 || typeof S0 !== 'object' || Array.isArray(S0)) err('"start" must be an object like { "xp": 300 }.');
+      else {
+        for (const k of Object.keys(S0)) if (!['xp', 'packs', 'cards', 'shopName'].includes(k)) warn(`start: unknown setting "${k}" (ignored).`);
+        if (S0.shopName != null && (typeof S0.shopName !== 'string' || !clean(S0.shopName, 24))) err('start "shopName" must be text of up to 24 characters (it is painted on the shop sign).');
+        if (S0.xp != null && !(Number.isInteger(S0.xp) && S0.xp >= 0 && S0.xp <= 1e6)) err('start "xp" must be a whole number from 0 to 1,000,000.');
+        if (S0.packs != null) { if (!Array.isArray(S0.packs) || S0.packs.length > LIM.startPacks) err(`start "packs" must be a list of up to ${LIM.startPacks} items like { "pack": "mix", "qty": 8 }.`); else S0.packs.forEach((p, i) => { if (!p || !packRef(p.pack)) err(`start packs[${i + 1}]: choose a pack.`); if (!p || !(Number.isInteger(p.qty) && p.qty >= 1 && p.qty <= 64)) err(`start packs[${i + 1}]: "qty" must be 1 to 64.`); }); }
+        if (S0.cards != null) { if (!Array.isArray(S0.cards) || S0.cards.length > 20) err('start "cards" must be a list of up to 20 items.'); else S0.cards.forEach((c, i) => { if (!c || typeof c !== 'object') err(`start cards[${i + 1}] must be an object.`); else { if (c.franchise != null && !frRef2(c.franchise)) err(`start cards[${i + 1}]: show "${c.franchise}" is not a show of this mod or of the game.`); if (c.rarity != null && rarityOf(c.rarity) < 0) err(`start cards[${i + 1}]: "rarity" must be 0-9 or a rarity name.`); } }); }
+        info.start = true;
+      }
+    }
+    // ---- words: replace any text the game shows
+    if (m.text != null) {
+      if (!m.text || typeof m.text !== 'object' || Array.isArray(m.text)) err('"text" must be an object like { "Manage": "Control Room" }.');
+      else {
+        const es = Object.entries(m.text); if (es.length > LIM.textRules) err(`Too many word changes (${es.length}); the limit is ${LIM.textRules}.`);
+        for (const [k, v] of es.slice(0, LIM.textRules)) { if (!k.trim() || k.length > 80) err(`text: the word "${k.slice(0, 30)}" must be 1 to 80 characters.`); else if (typeof v !== 'string' || v.length > 160) err(`text "${k}": the new words must be text of up to 160 characters.`); else if (v.includes(k) && v !== k) warn(`text "${k}": the new words contain the old ones, so it may look doubled in places.`); }
+        info.text = Math.min(es.length, LIM.textRules);
+      }
+    }
+    if (m.scripts != null) {
+      if (!Array.isArray(m.scripts) || m.scripts.length > LIM.scripts) err(`"scripts" must be a list of up to ${LIM.scripts} .js files.`);
+      else { let ok = 0; m.scripts.forEach((p, i) => { if (fileOK(p, `scripts[${i + 1}]`, /\.js$/i, LIM.scriptBytes)) ok++; }); if (ok) info.script = true; }
     }
     if (m.levels != null) {
       if (!m.levels || typeof m.levels !== 'object' || Array.isArray(m.levels)) err('"levels" must be an object keyed by level number, like { "2": { "xp": 100, "title": "Tiny Shop" } }.');
@@ -490,12 +556,12 @@ const MODCORE = (() => {
 
   // everything a mod does, in the form the game applies
   function compile(m) {
-    const out = { id: m.id, name: clean(m.name, 40), version: m.version, franchises: (m.franchises || []).slice(0, LIM.franchises).map(f => compileFranchise(m.id, f)), packs: [], basePacks: {}, pictures: m.pictures || {}, rarities: {}, balance: m.balance || {}, names: m.names || null, sounds: m.sounds || {}, music: m.music || null, script: m.script || null, customers: (m.customers || []).slice(0, LIM.customers), changeCustomers: m.changeCustomers || {}, furniture: (m.furniture || []).slice(0, LIM.furniture), look: m.look || null, levels: m.levels || {}, unlocks: m.unlocks || {}, flow: m.flow ? { nodes: (m.flow.nodes || []).slice(0, LIM.flowNodes), edges: (m.flow.edges || []).slice(0, LIM.flowEdges) } : null, triggers: (m.triggers || []).slice(0, LIM.triggers), events: (m.events || []).slice(0, LIM.events), trophies: (m.trophies || []).slice(0, LIM.trophies) };
+    const out = { id: m.id, name: clean(m.name, 40), version: m.version, franchises: (m.franchises || []).slice(0, LIM.franchises).map(f => compileFranchise(m.id, f)), packs: [], basePacks: {}, pictures: m.pictures || {}, rarities: {}, balance: m.balance || {}, names: m.names || null, sounds: m.sounds || {}, music: m.music || null, script: m.script || null, disable: m.disable || null, changeFurniture: m.changeFurniture || {}, text: m.text || {}, start: m.start || null, scripts: Array.isArray(m.scripts) ? m.scripts.slice(0, LIM.scripts) : (m.script ? [m.script] : []), customers: (m.customers || []).slice(0, LIM.customers), changeCustomers: m.changeCustomers || {}, furniture: (m.furniture || []).slice(0, LIM.furniture), look: m.look || null, levels: m.levels || {}, unlocks: m.unlocks || {}, flow: m.flow ? { nodes: (m.flow.nodes || []).slice(0, LIM.flowNodes), edges: (m.flow.edges || []).slice(0, LIM.flowEdges) } : null, triggers: (m.triggers || []).slice(0, LIM.triggers), events: (m.events || []).slice(0, LIM.events), trophies: (m.trophies || []).slice(0, LIM.trophies) };
     for (const p of (m.packs || []).slice(0, LIM.packs)) out.packs.push({ sku: 'm:' + m.id + '_' + p.id, id: p.id, name: clean(p.name, 40), cost: p.cost, msrp: p.msrp, slots: p.slots, foil: p.foil != null ? p.foil : 0.15, holo: p.holo != null ? p.holo : 0.05, sp: p.sp != null ? p.sp : 0.03, lvl: p.level || 2, col: okColor(p.color) ? p.color : '#e0408a', col2: okColor(p.color2) ? p.color2 : '#ffd23a', pool: p.pool || 'any', faces: Array.isArray(p.faces) ? p.faces.slice(0, 3) : null, rare: !!p.rare });
     for (const [k, p] of Object.entries(m.basePacks || {})) { const sku = basePackSku(k); if (sku) out.basePacks[sku] = p; }
     for (const [k, r] of Object.entries(m.rarities || {})) out.rarities[rarityOf(k)] = r;
     return out;
   }
-  return { API, LIM, BALANCE, EVENTS, SLOTS, LOOKS_LIKE, BASE_CUSTOMERS, UNLOCK_KEYS, BASE_LEVELS, WHEN_ALL, TESTS, ACTS_ALL, OPS, check, compile, clean, okPath, rarityOf, IMG_EXT, SND_EXT, basePackSku };
+  return { BASE_FURN, API, LIM, BALANCE, EVENTS, SLOTS, LOOKS_LIKE, BASE_CUSTOMERS, UNLOCK_KEYS, BASE_LEVELS, WHEN_ALL, TESTS, ACTS_ALL, OPS, check, compile, clean, okPath, rarityOf, IMG_EXT, SND_EXT, basePackSku };
 })();
 if (typeof module !== 'undefined') module.exports = MODCORE;
