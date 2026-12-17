@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Anime Shop: Modding Guide</title>
+<style>
+:root{--bg:#f2f3fa;--panel:#fff;--line:#dcdff0;--text:#1c2040;--dim:#6a6f94;--gold:#4338ca;--pink:#c026d3;--green:#15803d;--red:#dc2626;--code:#eef0fb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.65 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:28px 22px 90px}
+header{padding:30px 0 12px;margin-bottom:20px}
+h1{font-size:44px;letter-spacing:-1.4px;margin:0 0 8px;font-weight:850;background:linear-gradient(120deg,#4f46e5,#c026d3);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:28px;letter-spacing:-.6px;color:var(--text);margin:54px 0 10px;padding-top:14px;border-top:1px solid var(--line);font-weight:800;animation:up .6s both}
+h3{font-size:18px;color:var(--gold);margin:28px 0 6px}
+p{margin:10px 0}a{color:#4338ca}
+code{background:var(--code);padding:1px 7px;border-radius:6px;font:13.5px/1.4 ui-monospace,Consolas,Menlo,monospace;color:#3730a3}
+pre{background:#12142e;border-radius:12px;padding:16px 18px;overflow:auto;font:13.5px/1.55 ui-monospace,Consolas,Menlo,monospace;color:#d8dcff;margin:12px 0;box-shadow:0 8px 24px rgba(20,23,58,.15)}
+pre code{background:none;padding:0;color:inherit}
+table{border-collapse:separate;border-spacing:0;width:100%;margin:14px 0;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}
+th{background:#eceefb;color:#3730a3;font-weight:700}
+.box{border-left:4px solid #c026d3;background:#fff;padding:10px 16px;margin:16px 0;border-radius:0 12px 12px 0;box-shadow:0 2px 10px rgba(20,23,58,.06)}
+.box.warn{border-color:#f59e0b}.box.good{border-color:#22c55e}
+.toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 22px;columns:2;column-gap:30px;box-shadow:0 4px 18px rgba(20,23,58,.06)}
+.toc a{display:block;padding:3px 0;text-decoration:none;color:#3b4070}.toc a:hover{color:#4f46e5;transform:translateX(3px);transition:.2s}
+.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:9px;background:#eceefb;color:#4338ca;margin-left:4px;vertical-align:middle}
+.req{color:#dc2626;font-weight:600}.opt{color:var(--dim)}
+li{margin:4px 0}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.toc{columns:1}h1{font-size:32px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><div class="wrap">
+<header><h1>Modding Guide</h1><p>Make your own franchises, cards, figures, packs, shoppers, furniture, looks, words, sounds and rules for <b>Your Anime Shop</b>, up to remaking the whole game. <b>You do not need to code.</b> The built-in <b>Inkwell</b> lets you build a mod with forms, buttons and pictures. If you like text files, you can also write the mod by hand (the second half of this guide).</p></header>
+
+<div class="toc"><a href="#what">1. What can a mod do?</a><a href="#maker">2. Inkwell (no code)</a><a href="#quick">3. Your first mod by hand</a><a href="#install">4. Installing and sharing mods</a><a href="#basics">5. mod.json basics</a><a href="#franchise">6. Franchises, characters, cards and figures</a><a href="#pictures">7. Pictures</a><a href="#packs">8. Packs</a><a href="#rules">9. Rules: balance, rarities, names</a><a href="#auto">10. Automatic rules (by hand), special days and trophies</a><a href="#flow">11. The flowchart: make things happen</a><a href="#more">12. Shoppers, furniture, levels and the game's look</a><a href="#replace">13. Replace the whole game</a><a href="#words">14. Words, currency, fonts and style</a><a href="#codeapi">15. Code: the full reference</a><a href="#sound">16. Sounds and music</a><a href="#script">17. Scripts (advanced) advanced</a><a href="#saves">18. Saves and updating your mod</a><a href="#check">19. Checking your mod</a><a href="#limits">20. Limits</a><a href="#faq">21. Troubleshooting</a><a href="#ref">22. Quick reference</a></div>
+
+<h2 id="what">1. What can a mod do?</h2>
+<p>A mod is a folder with a file called <code>mod.json</code> and, if you like, pictures and sounds. The game reads it when you start or continue a game. A mod can:</p>
+<table>
+<tr><th>Add</th><th>What you get</th></tr>
+<tr><td><b>New franchises</b></td><td>A whole new show with its own characters, a full set of cards, figures, a booster pack in the supplier, and customers who love it. This is the main thing mods do.</td></tr>
+<tr><td><b>New packs</b></td><td>Your own packs with your own prices and odds, such as a luxury box for one franchise.</td></tr>
+<tr><td><b>Your pictures</b></td><td>Pictures for your characters, or new pictures for characters that are already in the game.</td></tr>
+<tr><td><b>Rule changes</b></td><td>Starting money, how many shoppers come, pack prices, rent, wages, how fast you level up, rarity names and colours, customer names, and the price of the game's own packs.</td></tr>
+<tr><td><b>Sounds and music</b></td><td>Replace or add to any game sound (register, door, card flip, rare reveal...) and play your own music.</td></tr>
+<tr><td><b>Scripts</b> <span class="tag">advanced</span></td><td>A small JavaScript file that reacts to the game: morning greetings, bonuses, giving cards, new tabs in the Manage window.</td></tr>
+</table>
+<div class="box good"><b>Your cards are safe.</b> A save remembers every card, figure and pack from a mod. If you switch a mod off or delete it, you keep what you already own (see <a href="#saves">Saves and updating</a>).</div>
+
+
+<h2 id="maker">2. Inkwell (no code)</h2>
+<p>The <b>Inkwell</b> is a separate program, made for building mods with forms, buttons and pictures. Nothing to install in the game, no files to edit. It comes as <b>Inkwell.exe</b> for Windows, and as a web page that works in any browser.</p>
+<h3>Opening it</h3>
+<p>Open Inkwell and press <b>Make a new mod</b>. Mods you have made are listed under <b>My mods</b>; press <b>Open</b> on one to keep working. You can also open a mod someone gave you (<b>Open a mod (.zip)</b>, or <b>Open a mod folder</b> in the Windows version), or open a copy of one of the examples to see how it is done.</p>
+<div class="box good"><b>Nothing is lost.</b> Inkwell saves automatically as you type. Close it any time: your mod is waiting in <b>My mods</b>.</div>
+<h3>The steps</h3>
+<p>The steps are listed down the left (along the top on a phone), in four groups. Do them in any order; you only need the ones you care about.</p>
+<table>
+<tr><th>Group</th><th>Step</th><th>What you do there</th></tr>
+<tr><td rowspan="6"><b>Content</b></td><td>Basics</td><td>Name, description, your name, version and a small picture for the Mods list.</td></tr>
+<tr><td>Shows</td><td>Make a show (franchise): its colour, popularity, characters with pictures, cards and figures (automatic, or edit every one).</td></tr>
+<tr><td>Packs</td><td>Special packs with a live "chance of a rare card" readout, and changes to the game's own packs.</td></tr>
+<tr><td>Shoppers</td><td>Invent new kinds of customers: look, favourite show, spending, when they come. Make the game's own shoppers come more or less often.</td></tr>
+<tr><td>Furniture</td><td>New things to buy for the shop, with your own picture, price, charm, queue patience and luck.</td></tr>
+<tr><td>Pictures</td><td>New pictures for characters that are already in the game.</td></tr>
+<tr><td rowspan="4"><b>Game</b></td><td>Game rules</td><td>Sliders for starting money and storage, day speed, shopper numbers, prices, rent, wages, level-up speed and luck. Rename and recolour rarities. Add customer names.</td></tr>
+<tr><td>Levels</td><td>Experience needed for each level, level names, and the level at which each thing unlocks.</td></tr>
+<tr><td>Look &amp; feel</td><td>Menu colours (with a live sample), a tint for the whole shop, the title screen words, loading tips.</td></tr>
+<tr><td>Sounds</td><td>Your own sound files for game events, and your own music.</td></tr>
+<tr><td rowspan="3"><b>Logic</b></td><td>Flowchart</td><td>Draw "when this happens, do that" as blocks and arrows (see below).</td></tr>
+<tr><td>Special days</td><td>Invent days like a bake sale that change shoppers, spending and luck.</td></tr>
+<tr><td>Trophies</td><td>Trophies players can earn.</td></tr>
+<tr><td rowspan="2"><b>Finish</b></td><td>Preview</td><td>Your pack, cards and figures drawn by the game itself.</td></tr>
+<tr><td>Finish</td><td>A summary, and how to get the mod into the game.</td></tr>
+</table>
+<p>The coloured button at the bottom left always tells you if something needs fixing. Press it to see the problems in plain words. <b>Make a .zip</b> and <b>Put it in the game</b> turn on when everything is fine.</p>
+<h3>Adding pictures</h3>
+<ol>
+<li>In <b>Shows</b>, click a character, then <b>Choose card picture</b> (or drop a picture file onto the box).</li>
+<li>The <b>cropper</b> opens. Drag the picture to move it, and use the slider (or the mouse wheel) to zoom, until the character sits nicely in the frame. <b>Show the whole picture</b> fits everything in.</li>
+<li>For a <b>figure picture</b> there is also <b>Remove the background</b>. If the picture has a plain background (white, grey or a flat colour), turn it on and move <b>Strength</b> until the background disappears. The checkerboard shows what is see-through.</li>
+<li>Press <b>Use this picture</b>. Inkwell makes it the right size and a small file, so you never need to resize pictures yourself.</li>
+</ol>
+<p>The same picture is used on all of that character's cards. In <b>custom</b> card mode every single card can have its own picture.</p>
+<h3>Cards: automatic or your own</h3>
+<p>By default each character gets cards and figures made for them, and you choose how important the character is (the star of the show gets the most and the rarest cards). If you want full control, press <b>Edit the cards myself</b>. The automatic cards are copied into a list you can change: titles, rarities, elements, attack and defence, prices, pictures. You can add and delete cards. Going back to automatic throws your custom list away (Inkwell asks you first).</p>
+<h3>Renaming is safe</h3>
+<p>Every character keeps a hidden id, so you can rename a character, change a show's name or colour, or fix typos at any time. Cards that players already own stay the same cards and just show the new names.</p>
+<h3>Saving and sharing</h3>
+<ul>
+<li><b>Put it in the game</b> (Windows version) copies the mod into the game's <b>Mods</b> folder. The first time, Inkwell asks you to choose that folder (the one next to <b>Your Anime Shop.exe</b>). Open the game: the mod is on the Mods list, switched on.</li>
+<li><b>Make a .zip to share</b> creates one file. In the game, choose <b>Mods</b>, then <b>Add a mod (.zip)</b> and pick it. Friends do the same.</li>
+<li>To release an update, open the mod in <b>My mods</b>, raise the <b>version</b> in Basics, and make a new zip (or put it in the game again).</li>
+</ul>
+<h3>Tips</h3>
+<ul>
+<li>Start small: one show with 3 to 6 characters and pictures for the main ones. Add the rest later.</li>
+<li>Test often. Put the mod in the game, start a game on a spare save slot, and use <b>Manage, Supplier, Open now</b> to open your packs straight away.</li>
+<li>The Preview step shows prices. Compare them with the game's own cards before you share the mod.</li>
+<li>A mod does not have to contain a show. Many good mods are only rules, special days or sounds.</li>
+</ul>
+<p class="opt">Everything Inkwell can do can also be written by hand in <code>mod.json</code>. The rest of this guide explains every setting, and how Inkwell's options match them.</p>
+
+<h2 id="quick">3. Your first mod by hand</h2>
+<ol>
+<li>Find the <b>Mods</b> folder (on Windows it is next to <code>Your Anime Shop.exe</code>; the Mods screen has an <b>Open Mods folder</b> button).</li>
+<li>Copy the folder <code>modding/template</code> into it and rename the copy, for example <code>my-first-mod</code>.</li>
+<li>Open <code>mod.json</code> in any text editor (Notepad is fine). Change <code>"id"</code> to match your folder name, then change the franchise name and the character names.</li>
+<li>Start the game. On the title screen choose <b>Mods</b>. Your mod is on the list with a <b>NEW</b> label. If it says <b>Has problems</b>, the screen lists exactly what to fix.</li>
+<li>Start or continue a game. Your franchise's booster is in the <b>Supplier</b> (Manage, then Supplier) from shop level 2.</li>
+</ol>
+<p>The template is this small:</p>
+<pre><code>{
+  "modApi": 1,
+  "id": "my-first-mod",
+  "name": "My First Mod",
+  "version": "1.0.0",
+  "author": "Your name",
+  "description": "Shown in the Mods screen.",
+  "franchises": [
+    {
+      "id": "my-show",
+      "name": "My Show",
+      "color": "#44aaff",
+      "popularity": 0.7,
+      "characters": [
+        { "name": "First Hero",  "tier": 5 },
+        { "name": "Best Friend", "tier": 4 },
+        { "name": "Rival",       "tier": 3 }
+      ]
+    }
+  ]
+}</code></pre>
+<p>That already gives you 24 cards, 9 figures and a booster pack. Without pictures the game draws a designed emblem on each card. Add pictures later (<a href="#pictures">Pictures</a>).</p>
+<p>Three finished examples are in <code>modding/examples</code>: <b>neon-bakery</b> (a franchise with pictures and a luxury pack), <b>sweet-start</b> (rules and rarity names) and <b>cheerful-shop</b> (sounds, music and a script). Copy one into your Mods folder to try it, and open its <code>mod.json</code> to see how it is done.</p>
+
+<h2 id="install">4. Installing and sharing mods</h2>
+<h3>On Windows (the .exe)</h3>
+<ul>
+<li><b>Folder:</b> put the mod's folder inside <code>Mods</code>. The folder must contain <code>mod.json</code> directly (not inside another folder).</li>
+<li><b>Zip:</b> the easiest way. On the Mods screen click <b>Add a mod (.zip)</b> and pick the file, or <b>drag the zip onto the game's title screen</b>. You can also just <b>put the .zip file into the Mods folder</b>: the game reads zip files there directly, no unpacking needed.</li>
+<li>If <code>Mods</code> next to the program cannot be written to (for example it is in <code>Program Files</code>), the game uses <code>%APPDATA%\Your Anime Shop\Mods</code> instead. <b>Open Mods folder</b> always opens the right one.</li>
+</ul>
+<h3>In a web browser</h3>
+<p>Click <b>Add a mod (.zip)</b>. The mod is stored inside your browser. There is no folder to open.</p>
+<h3>Sharing your mod</h3>
+<p>Select the files <b>inside</b> your mod folder (<code>mod.json</code>, <code>images</code>...) and zip them. A zip that has one extra folder around everything also works. Send the zip to anyone. To zip and check in one go, use <code>node tools/modcheck.js my-mod --zip</code> (see <a href="#check">Checking your mod</a>).</p>
+<div class="box warn"><b>Only share art you are allowed to share.</b> Pictures of real shows and characters belong to their owners. Draw your own, or use art you have permission to use.</div>
+<h3>Switching mods on and off</h3>
+<p>Every mod has an on/off switch on the Mods screen. New mods start <b>on</b>. Changes apply the next time you start or continue a game. If a game is already running, the screen offers <b>Save and restart now</b>. <b>Switch all off</b> starts a clean vanilla game with one click.</p>
+
+<h2 id="basics">5. mod.json basics</h2>
+<p><code>mod.json</code> is a plain text file in a format called JSON. A few rules:</p>
+<ul><li>Text goes in <code>"double quotes"</code>. Numbers do not (<code>0.7</code>, <code>12</code>). Colours are text like <code>"#ff8800"</code>.</li><li>Items in a list are separated by commas, and the <b>last item has no comma after it</b>. This is the most common mistake.</li><li>Every <code>{</code> needs a <code>}</code> and every <code>[</code> needs a <code>]</code>.</li></ul>
+<table>
+<tr><th>Setting</th><th></th><th>What it is</th></tr>
+<tr><td><code>modApi</code></td><td class="req">required</td><td>Always <code>1</code>. It tells the game which mod format you wrote.</td></tr>
+<tr><td><code>id</code></td><td class="req">required</td><td>The mod's unique name: 2 to 16 lowercase letters or numbers, with optional dashes (<code>neon-bakery</code>). <b>Never change it after people have played</b>, because saves remember mods by this id.</td></tr>
+<tr><td><code>name</code></td><td class="req">required</td><td>The title shown to players (up to 40 characters).</td></tr>
+<tr><td><code>version</code></td><td class="req">required</td><td>Like <code>"1.0.0"</code>. Raise it when you update.</td></tr>
+<tr><td><code>author</code>, <code>description</code></td><td class="opt">optional</td><td>Shown in the Mods screen.</td></tr>
+<tr><td><code>icon</code></td><td class="opt">optional</td><td>A small picture for the Mods screen, like <code>"icon.png"</code> (square, about 128 by 128).</td></tr>
+<tr><td><code>franchises</code>, <code>packs</code>, <code>basePacks</code>, <code>pictures</code>, <code>rarities</code>, <code>balance</code>, <code>names</code>, <code>sounds</code>, <code>music</code>, <code>script</code></td><td class="opt">optional</td><td>The things your mod changes. Each one has its own section below. Use as many or as few as you like.</td></tr>
+</table>
+<p>Text from a mod is cleaned before it is shown (characters like <code>&lt;</code> and <code>&gt;</code> are replaced), so it cannot break the game's screens.</p>
+
+<h2 id="franchise">6. Franchises, characters, cards and figures</h2>
+<p>A franchise is a show. Put one or more in the <code>"franchises"</code> list.</p>
+<table>
+<tr><th>Setting</th><th></th><th>What it is</th></tr>
+<tr><td><code>id</code></td><td class="req">required</td><td>Lowercase letters, numbers and dashes (<code>my-show</code>). Never change it later. In the game it becomes <code>yourmodid_my-show</code>.</td></tr>
+<tr><td><code>name</code></td><td class="req">required</td><td>The show's name.</td></tr>
+<tr><td><code>characters</code></td><td class="req">required</td><td>A list of characters (up to 60). The <b>first one</b> is the face of the franchise's pack.</td></tr>
+<tr><td><code>color</code></td><td class="opt">optional</td><td>The franchise colour, used for its pack and in lists. Default purple.</td></tr>
+<tr><td><code>popularity</code></td><td class="opt">optional</td><td>0.3 to 1.2, default 0.75. The big shows in the game are 0.8 to 1.0. Higher means more customers want it and its cards are worth more.</td></tr>
+<tr><td><code>unlockLevel</code></td><td class="opt">optional</td><td>The shop level (1 to 13) where its booster pack appears in the supplier. Default 2.</td></tr>
+<tr><td><code>pack</code></td><td class="opt">optional</td><td>Changes the franchise's booster pack (see <a href="#packs">Packs</a>): <code>name</code>, <code>cost</code>, <code>msrp</code>, <code>level</code>, <code>slots</code>, <code>foil</code>, <code>holo</code>, <code>sp</code>, <code>color</code>, <code>color2</code>.</td></tr>
+<tr><td><code>cards</code>, <code>figures</code></td><td class="opt">optional</td><td>Your own list of cards or figures instead of the automatic ones (see below).</td></tr>
+</table>
+<h3>Characters</h3>
+<pre><code>{ "name": "Mochi", "tier": 5, "element": "Light",
+  "image": "images/mochi-card.png", "figureImage": "images/mochi-figure.png",
+  "look": { "hair": "#ff8fc0", "style": "twin", "eyes": "#3a8cff" } }</code></pre>
+<table>
+<tr><th>Setting</th><th></th><th>What it is</th></tr>
+<tr><td><code>name</code></td><td class="req">required</td><td>The character's name. Each name can appear once per franchise.</td></tr>
+<tr><td><code>id</code></td><td class="opt">optional</td><td>A stable name for the character that never changes, so you can rename the character later without touching their cards. Inkwell sets this for you. By hand: write <code>"id": "mochi"</code> from the start if you think you may rename someone. (Without it, the name is the id, and renaming makes brand-new cards.)</td></tr>
+<tr><td><code>tier</code></td><td class="opt">optional</td><td>1 to 5: how important the character is. It decides how many cards and figures they get and how rare their best card is (table below). If you leave it out, it follows the list order: the 1st character is tier 5, the 2nd and 3rd are tier 4, the 4th to 6th tier 3, the 7th to 9th tier 2, the rest tier 1.</td></tr>
+<tr><td><code>element</code></td><td class="opt">optional</td><td>Fire, Water, Wind, Earth, Light, Dark, Thunder or Void. It matters in Card Night duels. Left out, it is picked for each card.</td></tr>
+<tr><td><code>image</code>, <code>figureImage</code></td><td class="opt">optional</td><td>Pictures (see <a href="#pictures">Pictures</a>). Without them the game draws a designed emblem on the card.</td></tr>
+<tr><td><code>look</code></td><td class="opt">optional</td><td>How the small drawn portrait looks (on packs, and in lists): <code>hair</code> and <code>eyes</code> colours, and <code>style</code> one of <code>short, spiky, long, bob, twin, pony, bald</code>. The drawn portrait is used whenever a character has no picture, and for small icons.</td></tr>
+</table>
+<h3>How many cards and figures does a character get?</h3>
+<table>
+<tr><th>Tier</th><th>Cards</th><th>Their rarities (0 = Common ... 9 = One of a Kind)</th><th>Figures</th></tr>
+<tr><td>5 (the star)</td><td>10</td><td>9, 8, 7, 5, 4, 3, 2, 1, 0, 0</td><td>4</td></tr>
+<tr><td>4</td><td>8</td><td>6, 5, 4, 3, 2, 1, 0, 0</td><td>3</td></tr>
+<tr><td>3</td><td>6</td><td>4, 3, 2, 1, 0, 0</td><td>2</td></tr>
+<tr><td>2</td><td>4</td><td>3, 1, 0, 0</td><td>1</td></tr>
+<tr><td>1</td><td>3</td><td>2, 0, 0</td><td>1</td></tr>
+</table>
+<p>Every card gets a name from the game's list of episode titles (like "Crimson Oath"), a stat line, an artist and a description. Names, prices and stats are worked out from the franchise and card names, so they are always the same for the same mod. Give <b>only one</b> character tier 5, because tier 5 includes a One of a Kind card (there is only one of those per franchise).</p>
+<p><b>Card value</b> is roughly: the rarity's base price, times (0.7 + popularity x 0.8), times 1.35 for tier 4 and 5 characters, with a little variation per card. Base prices: Common $0.05, Uncommon $0.15, Rare $0.50, Super Rare $1.50, Ultra Rare $5, Secret Rare $12, Legendary $35, Mythical $100, Limited Edition $300, One of a Kind $2,000. Figures are worth about $10, 18, 30, 55, 100, 180, 350, 700, 1400 and 4000 for the same rarities.</p>
+
+<h3>Writing your own cards</h3>
+<p>Want exact control? Add a <code>"cards"</code> list to the franchise. When you do, the game uses <b>only</b> your cards (nothing is generated).</p>
+<pre><code>"cards": [
+  { "id": "mochi-first-bake", "character": "Mochi", "title": "First Bake", "rarity": "Rare",
+    "element": "Light", "attack": 900, "defense": 600,
+    "description": "Mochi's very first loaf.", "value": 1.25 },
+  { "id": "mochi-midnight", "character": "Mochi", "title": "Midnight Vow", "rarity": 7 }
+]</code></pre>
+<table>
+<tr><th>Setting</th><th></th><th>What it is</th></tr>
+<tr><td><code>id</code></td><td class="req">required</td><td>Unique inside the franchise: lowercase letters, numbers, dashes. <b>Never change it</b>; saves remember cards by it.</td></tr>
+<tr><td><code>character</code>, <code>title</code>, <code>rarity</code></td><td class="req">required</td><td>The character (must be one of the franchise's), the name after the dot in the card's name, and the rarity as a number 0 to 9 or a name like <code>"Rare"</code> or <code>"SR"</code>.</td></tr>
+<tr><td><code>element</code>, <code>attack</code>, <code>defense</code></td><td class="opt">optional</td><td>Duel stats. Attack and defense are whole numbers from 0 to 9999.</td></tr>
+<tr><td><code>value</code></td><td class="opt">optional</td><td>The card's base price in dollars. Left out, it is worked out as above.</td></tr>
+<tr><td><code>image</code></td><td class="opt">optional</td><td>A picture just for this card (like alt art). Without it the character's card picture is used.</td></tr>
+<tr><td><code>artist</code>, <code>series</code>, <code>kind</code>, <code>description</code></td><td class="opt">optional</td><td>Text shown on the card's detail screen.</td></tr>
+</table>
+<p>Figures work the same way with a <code>"figures"</code> list: <code>id</code>, <code>character</code>, <code>rarity</code> are required; <code>type</code> ("1/7 Scale Figure"), <code>version</code> ("Summer Ver."), <code>maker</code>, <code>height</code> (cm), <code>material</code>, <code>series</code>, <code>description</code> and <code>value</code> are optional.</p>
+<p>Each character has a card picture and a figure picture that all of their cards and figures share. With your own <code>"cards"</code> and <code>"figures"</code> lists, any single card or figure can have its own <code>"image"</code> instead.</p>
+
+<h2 id="pictures">7. Pictures</h2>
+<table>
+<tr><th></th><th>Card picture (<code>image</code>)</th><th>Figure picture (<code>figureImage</code>)</th></tr>
+<tr><td>Best size</td><td>400 x 533 pixels (a tall 3:4 rectangle)</td><td>About 330 x 480 pixels</td></tr>
+<tr><td>Best look</td><td>A portrait that fills the picture</td><td>The figure on a <b>see-through background</b> (PNG). The game also draws a small copy of it on your display shelves, with the background removed.</td></tr>
+</table>
+<ul>
+<li>Formats: PNG, JPG, WebP or GIF. Each file can be up to 6 MB, but 100 to 400 KB is plenty. Bigger pictures use more memory and do not look better.</li>
+<li>If you leave out <code>figureImage</code>, the card picture is used for the figure too.</li>
+<li>Put pictures anywhere inside the mod folder and write the path from the folder, like <code>"images/mochi-card.png"</code>. Use forward slashes. Paths cannot start with <code>/</code> or contain <code>..</code>.</li>
+</ul>
+<h3>New pictures for characters the game already has</h3>
+<p>The <code>"pictures"</code> setting replaces the picture of an existing character (the franchise keys are the ones in the game, such as <code>rezero</code>, <code>naruto</code>, <code>onepiece</code>):</p>
+<pre><code>"pictures": {
+  "rezero": {
+    "Rem":    { "card": "images/rem-card.png", "figure": "images/rem-figure.png" },
+    "Emilia": { "card": "images/emilia.png" }
+  }
+}</code></pre>
+<p>If two mods replace the same picture, the mod whose <code>id</code> comes last alphabetically wins.</p>
+
+<h2 id="packs">8. Packs</h2>
+<h3>The booster pack every franchise gets</h3>
+<p>Every franchise automatically gets a booster called "<i>Name</i> Booster": 5 cards (2 Common, 2 Uncommon, 1 Rare slot), costing $2.60 per pack to buy and $4.99 to sell. Change it with the franchise's <code>"pack"</code> setting.</p>
+<h3>Your own packs</h3>
+<p>The <code>"packs"</code> list adds more products:</p>
+<pre><code>"packs": [
+  { "id": "midnight-box", "name": "Midnight Bakery Box",
+    "cost": 14, "msrp": 21.99, "level": 3,
+    "slots": ["UNC", "UNC", "RARE", "RARE", "HIGH"],
+    "pool": "squad", "foil": 0.22, "holo": 0.08, "sp": 0.03,
+    "color": "#2a1a4a", "color2": "#ff9ac8",
+    "faces": [ { "franchise": "squad", "character": "Mochi" } ] }
+]</code></pre>
+<table>
+<tr><th>Setting</th><th></th><th>What it is</th></tr>
+<tr><td><code>id</code>, <code>name</code></td><td class="req">required</td><td>Unique id (letters, numbers, dashes) and the name shown.</td></tr>
+<tr><td><code>cost</code>, <code>msrp</code></td><td class="req">required</td><td>What you pay per pack, and the suggested selling price. Both from 0.1 to 5000. (The supplier sells boxes of 8.)</td></tr>
+<tr><td><code>slots</code></td><td class="req">required</td><td>One entry per card in the pack (1 to 12). Each entry is a slot type, see the table below.</td></tr>
+<tr><td><code>pool</code></td><td class="opt">optional</td><td>Where the cards come from: a franchise id from this mod (<code>"squad"</code>), a franchise of the game (<code>"rezero"</code>) or <code>"any"</code> (every franchise, the default).</td></tr>
+<tr><td><code>level</code></td><td class="opt">optional</td><td>Shop level where it appears. Default 2.</td></tr>
+<tr><td><code>foil</code>, <code>holo</code>, <code>sp</code></td><td class="opt">optional</td><td>Chances (0 to 1) of a foil card, a holographic card and a special edition.</td></tr>
+<tr><td><code>color</code>, <code>color2</code></td><td class="opt">optional</td><td>The pack's colours.</td></tr>
+<tr><td><code>faces</code></td><td class="opt">optional</td><td>Up to 3 characters whose pictures are shown on the pack. Without it, a franchise pack shows its first character.</td></tr>
+<tr><td><code>rare</code></td><td class="opt">optional</td><td><code>true</code> puts it in the "Rare Supplier" (unlocks at shop level 5).</td></tr>
+</table>
+<h3>Slot types</h3>
+<p>The chance of each rarity for one slot (before the shop's luck bonuses, which push the rarer ones up):</p>
+<table>
+<tr><th>Slot</th><th>Common</th><th>Uncommon</th><th>Rare</th><th>Super Rare</th><th>Ultra Rare</th><th>Secret</th><th>Legendary</th><th>Mythical</th><th>Limited</th><th>1/1</th></tr>
+<tr><td><code>COM</code></td><td>78%</td><td>20%</td><td>2%</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>UNC</code></td><td></td><td>75%</td><td>20%</td><td>4%</td><td>1%</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>RARE</code></td><td></td><td></td><td>62%</td><td>22%</td><td>9%</td><td>4%</td><td>2%</td><td>0.7%</td><td>0.25%</td><td>0.05%</td></tr>
+<tr><td><code>HIGH</code></td><td></td><td></td><td></td><td>60%</td><td>24%</td><td>10%</td><td>4%</td><td>1.4%</td><td>0.5%</td><td>0.1%</td></tr>
+<tr><td><code>ELITE</code></td><td></td><td></td><td></td><td></td><td>50%</td><td>28%</td><td>14%</td><td>5%</td><td>2.5%</td><td>0.5%</td></tr>
+</table>
+<div class="box"><b>Balance tip:</b> the game's boosters pay back roughly 1.7 to 2.3 times what they cost in card value. If you make a pack with high slots (HIGH, ELITE) and a low cost, players can print money. Compare your pack with a similar one in the game before you share it.</div>
+<h3>Changing the game's own packs</h3>
+<p><code>"basePacks"</code> changes packs that already exist: <code>mix</code>, <code>premium</code>, <code>rzdx</code> (Re:Zero Deluxe), <code>legends</code>, <code>mythic</code>, or a franchise key like <code>rezero</code>. You can change <code>name</code>, <code>cost</code>, <code>msrp</code>, <code>level</code>, <code>foil</code>, <code>holo</code>, <code>sp</code>, <code>slots</code>, <code>color</code>, <code>color2</code>:</p>
+<pre><code>"basePacks": { "mix": { "name": "Anime Mix Booster Plus", "msrp": 4.49 }, "rezero": { "cost": 2.1 } }</code></pre>
+
+<h2 id="rules">9. Rules: balance, rarities, names</h2>
+<h3>balance</h3>
+<table>
+<tr><th>Setting</th><th>Range</th><th>What it does</th></tr>
+<tr><td><code>startingMoney</code></td><td>0 to 100000</td><td>Cash in a <b>new</b> game (the game's default is 1000).</td></tr>
+<tr><td><code>customerRate</code></td><td>0.25 to 4</td><td>How many shoppers come. 1.2 means 20% more.</td></tr>
+<tr><td><code>customerSpend</code></td><td>0.5 to 2</td><td>How much shoppers are willing to pay.</td></tr>
+<tr><td><code>packCost</code></td><td>0.25 to 4</td><td>Multiplies the supplier price of every pack. 0.9 is 10% cheaper.</td></tr>
+<tr><td><code>rent</code>, <code>wages</code></td><td>0 to 5</td><td>Multiplies the daily rent and staff pay.</td></tr>
+<tr><td><code>xp</code></td><td>0.1 to 10</td><td>Multiplies the experience you earn (leveling speed).</td></tr>
+<tr><td><code>packLuck</code></td><td>0.5 to 3</td><td>Multiplies your luck when opening packs (higher means rarer cards).</td></tr>
+</table>
+<p>When several mods set the same number, multipliers are multiplied together (two mods with <code>customerRate</code> 1.2 give 1.44) and for <code>startingMoney</code> the last mod wins.</p>
+<h3>rarities</h3>
+<p>Rename and recolour the ten rarities. Use the number or the current name as the key:</p>
+<pre><code>"rarities": {
+  "Legendary": { "name": "Golden", "short": "GLD", "color": "#ffcf33" },
+  "9":         { "name": "Unique", "short": "1/1" }
+}</code></pre>
+<p>Each one can have <code>name</code> (up to 24 characters), <code>short</code> (up to 4), <code>color</code>, <code>cardValue</code> and <code>figureValue</code> (the base prices in the Franchises section).</p>
+<table>
+<tr><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr>
+<tr><td>Common</td><td>Uncommon</td><td>Rare</td><td>Super Rare</td><td>Ultra Rare</td><td>Secret Rare</td><td>Legendary</td><td>Mythical</td><td>Limited Edition</td><td>One of a Kind</td></tr>
+</table>
+<h3>names</h3>
+<pre><code>"names": { "mode": "add", "customers": ["Biscuit", "Maple", "Pudding"] }</code></pre>
+<p>Customer first names. <code>"mode"</code> is <code>"add"</code> (the default, add to the game's names) or <code>"replace"</code>.</p>
+
+
+<h2 id="auto">10. Automatic rules (by hand), special days and trophies</h2>
+<p>These three do things without any script, so players do <b>not</b> have to allow anything. In Inkwell, rules are drawn in the <b>Flowchart</b>, and the other two are the steps <b>Special days</b> and <b>Trophies</b>. By hand they are the lists <code>"triggers"</code>, <code>"events"</code> and <code>"trophies"</code> in <code>mod.json</code>.</p>
+<h3>Automatic rules: <code>"triggers"</code></h3>
+<p>"When <i>something</i> happens, if <i>conditions</i>, then do <i>these things</i>."</p>
+<pre><code>"triggers": [
+  { "id": "welcome", "when": "start", "once": true,
+    "do": [ { "toast": "Welcome! Here are two free packs.", "kind": "gold" },
+            { "givePacks": { "pack": "squad", "qty": 2 } } ] },
+  { "id": "bonus", "when": "dayStart", "every": 5,
+    "do": [ { "money": 50 }, { "toast": "Day {day}: bonus!" } ] },
+  { "id": "lucky", "when": "packOpened", "rarityAtLeast": 6, "franchise": "squad",
+    "do": [ { "toast": "You pulled {card}!", "kind": "gold" }, { "xp": 25 } ] }
+]</code></pre>
+<table>
+<tr><th><code>when</code></th><th>Happens when</th><th>Extra conditions that make sense</th></tr>
+<tr><td><code>start</code></td><td>A game starts or is continued</td><td><code>once</code></td></tr>
+<tr><td><code>dayStart</code>, <code>dayEnd</code></td><td>A day begins / ends</td><td><code>every</code> (every N days), <code>day</code> (only that day), <code>fromDay</code></td></tr>
+<tr><td><code>packOpened</code></td><td>A pack is opened</td><td><code>rarityAtLeast</code>, <code>franchise</code>, <code>character</code> (they must match the same card)</td></tr>
+<tr><td><code>sale</code></td><td>A customer pays</td><td><code>totalAtLeast</code> (dollars)</td></tr>
+<tr><td><code>levelUp</code></td><td>The shop levels up</td><td><code>levelAtLeast</code></td></tr>
+</table>
+<p>Conditions that work for every rule: <code>levelAtLeast</code> (shop level), <code>chance</code> (0 to 1, so 0.25 is 25%), <code>once</code> (only one time per save), <code>cooldown</code> (wait at least N days between times). A rule that uses <code>once</code> or <code>cooldown</code> needs an <code>id</code>. <code>note</code> is a title for yourself. Franchise names are ids from your mod or keys of the game (<code>"rezero"</code>), or <code>"any"</code>.</p>
+<table>
+<tr><th>Action (use up to 8 per rule)</th><th>What it does</th></tr>
+<tr><td><code>{ "toast": "text", "kind": "gold" }</code></td><td>Shows a message. <code>kind</code> is <code>good</code>, <code>bad</code> or <code>gold</code>. In the text, <code>{day}</code> <code>{level}</code> <code>{money}</code> <code>{total}</code> and <code>{card}</code> are replaced.</td></tr>
+<tr><td><code>{ "money": 50 }</code></td><td>Gives money, or takes it with a negative number (never below $0). Up to 1,000,000.</td></tr>
+<tr><td><code>{ "xp": 20 }</code></td><td>Gives shop experience.</td></tr>
+<tr><td><code>{ "giveCard": { "franchise": "squad", "character": "Mochi", "rarity": 3 } }</code></td><td>Adds a random matching card to the binder. Every part is optional.</td></tr>
+<tr><td><code>{ "giveFigure": { "franchise": "squad" } }</code></td><td>Adds a random matching figure.</td></tr>
+<tr><td><code>{ "givePacks": { "pack": "squad", "qty": 2 } }</code></td><td>Puts packs in storage. <code>pack</code> is a show id of your mod (its booster), a pack id of your mod, a pack of the game (<code>mix</code>, <code>premium</code>, <code>legends</code>, <code>mythic</code>) or a show key of the game.</td></tr>
+</table>
+<h3>Special days: <code>"events"</code></h3>
+<pre><code>"events": [
+  { "id": "bake-sale", "name": "Bake Sale",
+    "message": "Bake sale day! Everyone wants pastries.",
+    "chance": 0.08, "fromLevel": 2,
+    "effects": { "customers": 1.4, "spend": 1.1, "luck": 1.2,
+                 "hype": { "franchise": "squad", "multiplier": 1.3, "days": 2 } } }
+]</code></pre>
+<p>Each morning the game gives each event a chance (<code>chance</code>, from 0.01 to 0.4) to be today's special day, if the shop level is high enough (<code>fromLevel</code>). Only one special day happens at a time. <code>effects</code> (all optional): <code>customers</code> (0.25 to 4: how many shoppers), <code>spend</code> (0.5 to 2: how much they pay), <code>luck</code> (0.5 to 3: pack luck) and <code>hype</code> (a show's card prices change by <code>multiplier</code> for <code>days</code> days, 1 to 5; use <code>"any"</code> for a random show). <code>message</code> is shown to the player.</p>
+<h3>Trophies: <code>"trophies"</code></h3>
+<pre><code>"trophies": [
+  { "id": "bakery-boss", "name": "Bakery Boss", "description": "Collect every Squad card",
+    "collect": { "franchise": "squad", "percent": 100 } },
+  { "id": "mochi-fan", "name": "Mochi Fan", "owns": { "character": "Mochi", "rarityAtLeast": 3, "count": 1 } },
+  { "id": "busy", "name": "Busy Bee", "sales": 500 }
+]</code></pre>
+<p>Each trophy has an <code>id</code>, a <code>name</code>, an optional <code>description</code> and exactly <b>one</b> goal: <code>packsOpened</code>, <code>collect</code> (<code>franchise</code> and <code>percent</code> of its cards discovered), <code>owns</code> (<code>franchise</code>, <code>character</code>, <code>rarityAtLeast</code>, <code>count</code>, all optional), <code>level</code>, <code>money</code>, <code>daysPlayed</code> or <code>sales</code>. They appear in the Trophies tab, and a pop-up shows when one is earned.</p>
+
+
+<h2 id="flow">11. The flowchart: make things happen</h2>
+<p>The <b>Flowchart</b> step is a big canvas. You place blocks and join them with arrows. When the game runs, a chain starts at a <b>When</b> block and follows the arrows.</p>
+<table>
+<tr><th>Block</th><th>What it does</th></tr>
+<tr><td><b style="color:#c0364a">When</b> (red, rounded)</td><td>Starts a chain: the game starts, a new day, the shop opens or closes, a new hour, a pack is opened, a sale, a shopper walks in, a level-up. It can have conditions (every 5 days, only a rare card, only at level 3, 25% chance, only once...).</td></tr>
+<tr><td><b style="color:#5b3a9a">If</b> (purple)</td><td>Asks a question and has two arrows: <b>Yes</b> and <b>No</b>. Questions: shop level, money, day, every N days, a random chance, a counter, cards I own, packs opened, the hour, weekend, season, reputation, shop open.</td></tr>
+<tr><td><b style="color:#3a6a10">Do</b> (green)</td><td>Makes something happen: show a message, give or take money, give experience, give a card, figure or packs, change a counter, send shoppers in, make a show hot, play a sound, award a trophy, open or close the shop, start a special day.</td></tr>
+<tr><td><b style="color:#8a6a10">Wait</b> (yellow)</td><td>Pauses the chain for some days or hours, then goes on. It even survives closing the game.</td></tr>
+<tr><td><b style="color:#a0502a">Random</b> (orange)</td><td>Picks one of 2 to 4 ways by chance. You choose the shares.</td></tr>
+</table>
+<h3>How to use it</h3>
+<ul>
+<li>Press a block button at the top to add it. If another block is chosen, the new one is joined to it automatically.</li>
+<li>Drag a block by its top bar to move it. Scroll to zoom; drag the background to move around. <b>Fit</b> shows everything.</li>
+<li>To join blocks, drag from the dot on the right edge of a block onto another block. <b>Let go on empty space</b> to make a new block right there, already joined.</li>
+<li>Click a block to change it in the panel on the right. Its face updates as you type. Click an arrow, then press Delete to remove it. Delete removes a chosen block. Ctrl+Z undoes.</li>
+<li><b>Start from an idea</b> builds a few blocks for you: a bonus every 5 days, a welcome gift, a message for rare pulls, a lucky morning, a late-night crowd, a reward after 3 days.</li>
+<li>A <b>counter</b> is a number you name (like "visits"). A <b>Do</b> block changes it and an <b>If</b> block asks about it. You can also use a counter's name in a message with braces, like <code>You have {visits} visits</code>. Counters are saved with the game.</li>
+</ul>
+<p>Inkwell warns you about blocks that are not connected to a When block, and about loops that never wait. By hand, the flowchart is <code>"flow": { "nodes": [...], "edges": [...] }</code>: each node has an <code>id</code>, a <code>kind</code> (<code>trigger</code>, <code>check</code>, <code>do</code>, <code>wait</code>, <code>random</code>) and its settings; each edge is <code>{ "from", "port", "to" }</code> where <code>port</code> is <code>out</code>, <code>yes</code>/<code>no</code> or <code>b0</code>..<code>b3</code>. The example <code>night-market</code> shows it. The older <code>"triggers"</code> list still works in the game; Inkwell turns it into flowchart blocks when you open the mod.</p>
+
+<h2 id="more">12. Shoppers, furniture, levels and the game's look</h2>
+<h3>New shoppers: <code>"customers"</code></h3>
+<pre><code>"customers": [ { "id": "night-owl", "name": "Night Owl", "looksLike": "streamer",
+  "hair": "#00ffaa", "shirt": "#aa00ff", "spawn": 12, "afterHour": 18,
+  "spendMin": 20, "spendMax": 90, "likes": { "packs": 1, "cards": 1, "figures": 0.2 },
+  "willingness": 1.4, "favShow": "my-show" } ]</code></pre>
+<p><code>spawn</code> is how common they are (the game's shoppers are 2 to 22). Other settings: <code>fromLevel</code>, <code>afterHour</code>, <code>beforeHour</code>, <code>weekendOnly</code>, <code>minRarity</code>, <code>patience</code>, <code>speed</code>, <code>itemsMin</code>/<code>itemsMax</code>, <code>browseMin</code>/<code>browseMax</code>. <code>looksLike</code> is one of <code>random, student, kid, office, cosplay, tourist, streamer, reseller, senior, wealthy, hunter, tcg, enthusiast, figfan, parent</code>. To change the game's own shoppers: <code>"changeCustomers": { "casual": { "spawn": 0.5, "spend": 2 } }</code> (<code>spawn</code>, <code>spend</code>, <code>willingness</code>, <code>patience</code>, <code>speed</code>; 1 = no change).</p>
+<h3>New furniture: <code>"furniture"</code></h3>
+<pre><code>"furniture": [ { "id": "lamp", "name": "Lava Lamp", "image": "images/lamp.png",
+  "tiles": 1, "height": 24, "price": 80, "level": 2, "decor": 6,
+  "patience": 0.1, "luck": 0.02, "max": 4 } ]</code></pre>
+<p>Players buy it in <b>Manage, Shop</b> and place it like other furniture. <code>tiles</code> is how wide (1 to 3), <code>height</code> how tall (10 to 44, a person is about 26). <code>decor</code> is charm (more charm, more visitors). <code>patience</code> makes queues more patient; <code>luck</code> adds pack luck (all pieces together add up to 30% at most). Without an <code>image</code> it is drawn as a block of its <code>color</code>. Furniture cannot hold stock; it is decoration.</p>
+<h3>Levels and unlocks: <code>"levels"</code>, <code>"unlocks"</code></h3>
+<pre><code>"levels": { "2": { "xp": 100, "title": "Tiny Shop" }, "3": { "xp": 400 } },
+"unlocks": { "glass": 1, "arcade": 3 }</code></pre>
+<p>Levels 2 to 13 can have a new <code>xp</code> (each must be bigger than the one before) and a <code>title</code>. <code>unlocks</code> sets the level at which something becomes available: <code>shelf, rack, plant, glass, luckycat, bench, standee, crate, cards, neon, tv, grading, catalog, storage1, arcade, exp1, trades, rare, storage2, vault, exp2, poster, sofa, camera, photowall, trophy</code>.</p>
+<h3>Look and feel: <code>"look"</code></h3>
+<pre><code>"look": {
+  "colors": { "window": "#1a6a3a", "border": "#ffee88", "button": "#ee5588", "accent": "#88ffee", "text": "#ffffff" },
+  "world": { "hue": 40, "saturation": 1.2, "brightness": 1 },
+  "titleHue": 90,
+  "logo": { "line1": "MY", "line2": "COOL", "line3": "STORE", "tagline": "Made by me", "copyright": "(c) Me", "pageTitle": "Cool Store" },
+  "tips": [ "A tip shown while loading." ] }</code></pre>
+<p>Everything is optional. <code>world</code> tints the whole shop (<code>hue</code> 0 to 360). The <code>balance</code> list also has <code>timeSpeed</code> (how fast the day goes) and <code>startingStorage</code> (boxes of storage in a new game).</p>
+
+
+<h2 id="replace">13. Replace the whole game</h2>
+<p>By default a mod <b>adds</b> to the game. The <code>"disable"</code> setting (the <b>Replace the game</b> step in Inkwell) switches the game's own content <b>off</b>, so your mod can become a different game. Anything switched off stays safely inside old saves and comes back if the mod is removed.</p>
+<pre><code>"disable": {
+  "shows": true,                       // every built-in franchise (or a list: ["rezero", "naruto"])
+  "packs": true,                       // the Mix, Premium, Legends... packs (or a list)
+  "shoppers": true,                    // the built-in kinds of customers (or a list: ["casual", "kid"])
+  "furniture": ["arcade", "vault"],    // things players can buy (or true)
+  "collectors": true                   // the named story regulars
+}</code></pre>
+<p>If you turn off every show you must make at least one of your own. If you turn off all shoppers, add some in <code>"customers"</code> (a plain casual shopper is used as a safety net). The starter stock in a new game is swapped for your own pack automatically.</p>
+<h3>Change the game's own furniture</h3>
+<pre><code>"changeFurniture": { "shelf": { "name": "Wonder Shelf", "price": 80, "level": 1, "decor": 3, "patience": 0, "luck": 0, "max": 6 } }</code></pre>
+<h3>A different starting point</h3>
+<pre><code>"start": { "shopName": "MY SHOP", "xp": 300, "packs": [ { "pack": "my-show", "qty": 4 } ], "cards": [ { "franchise": "my-show", "rarity": 2 } ] }</code></pre>
+<p>More economy settings in <code>"balance"</code>: <code>cardValue</code> and <code>figureValue</code> (multipliers, 0.1 to 10), <code>maxStaff</code> (1 to 16), plus <code>timeSpeed</code>, <code>startingStorage</code>, <code>startingMoney</code>, <code>customerRate</code>, <code>customerSpend</code>, <code>packCost</code>, <code>rent</code>, <code>wages</code>, <code>xp</code>, <code>packLuck</code>.</p>
+
+<h2 id="words">14. Words, currency, fonts and style</h2>
+<pre><code>"text": { "Manage": "Control Room", "Supplier": "Wholesaler", "Binder": "Collection" },
+"look": {
+  "currency": "\u00a5",
+  "font": "fonts/my-font.ttf",
+  "titleImage": "images/title.png",
+  "logoImage": "images/logo.png",
+  "css": "style.css"
+}</code></pre>
+<ul>
+<li><b>text</b> replaces words everywhere the game shows text (menus, buttons, tips, toasts). Matching is case sensitive and by whole word. It is also how you make a translation.</li>
+<li><b>currency</b> (1 to 4 characters) replaces the <code>$</code> on all prices and totals.</li>
+<li><b>font</b> (.ttf, .otf, .woff, .woff2, up to 8 MB) is used for all menus. <b>titleImage</b> fills the title screen. <b>logoImage</b> replaces the big name.</li>
+<li><b>css</b> is a stylesheet applied to the whole game. In it, <code>url(mod:images/name.png)</code> means one of the mod's own pictures. <code>@import</code> and web addresses are removed, so a mod cannot load anything from the internet.</li>
+</ul>
+
+<h2 id="codeapi">15. Code: the full reference</h2>
+<p>Code files are listed in <code>"scripts": ["code/main.js", "code/extra.js"]</code>. They run when a game starts, only if the player ticked <b>Allow this mod's code</b>. Each file gets one value, <code>mod</code>.</p>
+<table>
+<tr><th>Events: <code>mod.on(name, fn)</code></th><th>When</th></tr>
+<tr><td><code>start</code></td><td>The game has loaded. <code>{ fresh }</code></td></tr>
+<tr><td><code>dayStart</code>, <code>dayEnd</code></td><td>A day begins or ends. <code>{ day }</code></td></tr>
+<tr><td><code>hour</code></td><td>A new hour of the day. <code>{ hour }</code></td></tr>
+<tr><td><code>tick</code></td><td>Every 5 minutes of game time. <code>{ time }</code></td></tr>
+<tr><td><code>shopOpen</code>, <code>shopClose</code></td><td>The shop opens or closes.</td></tr>
+<tr><td><code>packOpened</code></td><td><code>{ sku, cards: [{ name, rarity, isNew, franchise, character }] }</code></td></tr>
+<tr><td><code>sale</code></td><td><code>{ total, items }</code></td></tr>
+<tr><td><code>levelUp</code></td><td><code>{ level }</code></td></tr>
+<tr><td><code>customerEnter</code></td><td><code>{ customer, name }</code> (the kind and name of the shopper)</td></tr>
+<tr><td><code>draw</code></td><td>Every frame. <code>{ ctx, width, height, cam, tile, time, toScreen(wx, wy), customers }</code>. Draw on a canvas above the shop and below the menus.</td></tr>
+</table>
+<table>
+<tr><th>Do things</th><th></th></tr>
+<tr><td><code>mod.toast(text, kind)</code></td><td>A message. kind: <code>good</code>, <code>bad</code>, <code>gold</code>.</td></tr>
+<tr><td><code>mod.money</code>, <code>day</code>, <code>level</code>, <code>time</code>, <code>open</code>, <code>season</code></td><td>Read the state.</td></tr>
+<tr><td><code>mod.addMoney(n)</code>, <code>setMoney(n)</code>, <code>addXP(n)</code></td><td>Change money and experience.</td></tr>
+<tr><td><code>mod.giveCard(show, character)</code>, <code>giveFigure(...)</code>, <code>givePacks(pack, qty)</code></td><td>Give things to the player. Shows are keys like <code>"rezero"</code> or an id from your mod.</td></tr>
+<tr><td><code>mod.shop.open()</code>, <code>mod.shop.close()</code></td><td>Open or close the shop.</td></tr>
+<tr><td><code>mod.spawn(shopper, count)</code>, <code>mod.addShopper({...})</code></td><td>Send shoppers in, or invent a new kind by code (same settings as <code>"customers"</code>).</td></tr>
+<tr><td><code>mod.data</code></td><td>An object saved with the game for your mod.</td></tr>
+<tr><td><code>mod.ui.button({ label, title, onClick })</code></td><td>A button on the top bar.</td></tr>
+<tr><td><code>mod.ui.window(title, render, { wide })</code></td><td>Open a window. <code>render()</code> returns HTML. Inside it, <code>${mod.ui.action(fn)}</code> makes a clickable attribute. <code>mod.ui.refresh()</code>, <code>mod.ui.close()</code>.</td></tr>
+<tr><td><code>mod.ui.tab(label, render)</code></td><td>A tab in the Manage window.</td></tr>
+<tr><td><code>mod.wrap(name, (orig, ...args) =&gt; ...)</code></td><td>Wrap one of the game's own functions (like <code>"closeShop"</code>, <code>"endDay"</code>, <code>"openPackRoll"</code>) to change what it does.</td></tr>
+<tr><td><code>mod.text({...})</code>, <code>mod.css("...")</code></td><td>Change words or style while playing.</td></tr>
+<tr><td><code>mod.sound(name)</code>, <code>mod.random()</code>, <code>mod.pickFranchise()</code></td><td>Small helpers.</td></tr>
+<tr><td><code>mod.game</code></td><td>The inside of the game: <code>state</code>, <code>DB</code>, <code>PACKS</code>, <code>RAR</code>, <code>FURN</code>, <code>CTYPES</code>, <code>LEVELS</code>, <code>UNLOCK</code>. You can change anything, and break a save if careless.</td></tr>
+</table>
+<div class="box warn">If code throws errors, the game keeps running and pauses that mod's code after 5 errors. The Mods screen's log shows what went wrong.</div>
+
+<h2 id="sound">16. Sounds and music</h2>
+<p>The game makes its own sounds in code. A mod can play your files instead of, or as well as, these.</p>
+<pre><code>"sounds": {
+  "register": { "file": "sounds/cash.ogg", "volume": 0.9 },
+  "door":     "sounds/bell.ogg",
+  "coin":     { "file": "sounds/blip.ogg", "mode": "layer", "volume": 0.6 },
+  "reveal:9": "sounds/one-of-a-kind.ogg"
+},
+"music": { "file": "sounds/theme.ogg", "volume": 0.7 }</code></pre>
+<ul>
+<li>A sound is either a file name, or <code>{ "file": ..., "volume": 0 to 2, "mode": "replace" or "layer" }</code>. <code>replace</code> (default) plays only your sound; <code>layer</code> plays yours on top of the game's.</li>
+<li>Files: OGG, MP3, WAV, M4A or OPUS, up to 6 MB each (music up to 30 MB). Short and small is best.</li>
+<li><b>music</b> replaces the game's background music and loops. The game's music volume slider controls it.</li>
+<li>The game's sound volume setting and the mute button apply to your sounds too.</li>
+</ul>
+<table>
+<tr><th>Sound name</th><th>When it plays</th></tr>
+<tr><td><code>door</code></td><td>A customer comes in; the shop opens</td></tr>
+<tr><td><code>step</code></td><td>Footsteps (it plays very often; keep it very quiet or leave it alone)</td></tr>
+<tr><td><code>pickup</code>, <code>drop</code></td><td>A customer picks something up / puts it back</td></tr>
+<tr><td><code>stock</code></td><td>Stock is put on a shelf</td></tr>
+<tr><td><code>scan</code>, <code>register</code></td><td>An item is scanned / a sale is completed</td></tr>
+<tr><td><code>coin</code>, <code>buy</code></td><td>Money is spent or earned in the menus</td></tr>
+<tr><td><code>menu</code>, <code>open</code>, <code>close</code>, <code>page</code></td><td>Menu button, a window opens, a window closes, a page is turned</td></tr>
+<tr><td><code>tear</code>, <code>shake</code>, <code>flip</code></td><td>A booster is torn open / shakes / a card is flipped</td></tr>
+<tr><td><code>reveal</code>, <code>reveal:0</code> to <code>reveal:9</code></td><td>A card is revealed. <code>reveal:N</code> is only for rarity N and wins over plain <code>reveal</code>.</td></tr>
+<tr><td><code>legendary</code></td><td>The fanfare for a very rare pull</td></tr>
+<tr><td><code>truck</code></td><td>A delivery arrives</td></tr>
+<tr><td><code>happy</code>, <code>angry</code></td><td>A customer leaves happy / angry</td></tr>
+<tr><td><code>levelup</code></td><td>Your shop levels up</td></tr>
+<tr><td><code>error</code></td><td>Something cannot be done</td></tr>
+<tr><td><code>tap</code>, <code>shutter</code>, <code>horn</code>, <code>boom</code>, <code>sip</code></td><td>Phones, the camera, car horns, fireworks, drinking</td></tr>
+</table>
+
+<h2 id="script">17. Scripts (advanced) <span class="tag">advanced</span></h2>
+<p>A script is a JavaScript file named in <code>"script": "script.js"</code>. It runs when a game starts, and gets one thing, called <code>mod</code>. Because a script can do anything, <b>the player has to allow it</b>: the Mods screen shows an <b>Allow this mod's script</b> box that starts unticked.</p>
+<pre><code>mod.on('dayStart', ({ day }) =&gt; {
+  mod.toast('Good morning! Day ' + day + ' begins.');
+  if (day % 5 === 0) { mod.addMoney(50); mod.toast('Bonus: +$50', 'gold'); }
+});
+
+mod.on('packOpened', ({ cards }) =&gt; {
+  mod.data.opened = (mod.data.opened || 0) + 1;   // saved with the game
+  const best = cards.find(c =&gt; c.rarity &gt;= 6);
+  if (best) mod.toast('Lucky! You pulled ' + best.name, 'gold');
+});</code></pre>
+<h3>Events: <code>mod.on(name, function)</code></h3>
+<table>
+<tr><th>Event</th><th>When</th><th>You receive</th></tr>
+<tr><td><code>start</code></td><td>Once, when the game has loaded</td><td><code>{ fresh }</code> (true in a brand new game)</td></tr>
+<tr><td><code>dayStart</code></td><td>A new day begins</td><td><code>{ day }</code></td></tr>
+<tr><td><code>dayEnd</code></td><td>A day just ended</td><td><code>{ day }</code></td></tr>
+<tr><td><code>packOpened</code></td><td>A pack was opened</td><td><code>{ sku, cards: [ { name, rarity, isNew } ] }</code></td></tr>
+<tr><td><code>sale</code></td><td>A customer paid at the register</td><td><code>{ total, items }</code></td></tr>
+<tr><td><code>levelUp</code></td><td>The shop reached a new level</td><td><code>{ level }</code></td></tr>
+</table>
+<h3>What <code>mod</code> offers</h3>
+<table>
+<tr><th>Name</th><th>What it does</th></tr>
+<tr><td><code>mod.id</code>, <code>mod.version</code></td><td>Your mod's id and version.</td></tr>
+<tr><td><code>mod.toast(text, kind)</code></td><td>Shows a message. <code>kind</code> is <code>'good'</code>, <code>'bad'</code> or <code>'gold'</code> (or leave it out).</td></tr>
+<tr><td><code>mod.money</code>, <code>mod.day</code>, <code>mod.level</code></td><td>Read the current cash, day and shop level.</td></tr>
+<tr><td><code>mod.addMoney(n)</code></td><td>Give (or take, with a negative number) up to 10,000,000 dollars.</td></tr>
+<tr><td><code>mod.addXP(n)</code></td><td>Give shop experience.</td></tr>
+<tr><td><code>mod.giveCard(franchiseKey, characterName)</code></td><td>Adds a random card of that character to the binder. Franchise keys are <code>rezero</code> for the game's own and <code>modid_franchiseid</code> for mods (like <code>neon-bakery_squad</code>). Returns the card's name, or null.</td></tr>
+<tr><td><code>mod.data</code></td><td>An object you can fill with numbers, text, lists. It is saved inside the player's save, separately for each mod.</td></tr>
+<tr><td><code>mod.addTab(label, renderFunction)</code></td><td>Adds a tab to the Manage window. Your function returns the tab's HTML as text. Call it from the <code>start</code> event or at the top of the script.</td></tr>
+<tr><td><code>mod.random()</code>, <code>mod.pickFranchise()</code></td><td>A random number from 0 to 1, and the key of a random franchise.</td></tr>
+<tr><td><code>mod.log(...)</code></td><td>Writes to the "Mod log" at the bottom of the Mods screen.</td></tr>
+<tr><td><code>mod.game</code></td><td>The inside of the game: <code>mod.game.state</code> (the whole save), <code>mod.game.DB</code> (all cards and figures), <code>mod.game.PACKS</code>, <code>mod.game.RAR</code>. You can change them, but you can also break a save. Be careful.</td></tr>
+</table>
+<div class="box warn"><b>If a script keeps failing</b>, the game stops it for the rest of that session after 5 errors and shows a message. Errors are in the Mod log.</div>
+
+<h2 id="saves">18. Saves and updating your mod</h2>
+<p>The game's cards are stored in a save as numbers. To keep those numbers meaning the same card, each save keeps a <b>list of every franchise, card, figure and pack it has ever seen from mods</b>, in order. That list is saved with the game (and inside exported save files, so a save moved to another computer still works).</p>
+<h3>What this means for players</h3>
+<ul>
+<li><b>Adding a mod to an existing save</b> works. Its content is added after everything else.</li>
+<li><b>Switching a mod off</b> keeps your cards, figures and any of its packs you already own. They stay in your binder and shelves. The mod's packs disappear from the supplier, its franchise stops appearing in the market and among customers, and no new cards of it come out of mixed packs. Your leftover packs of it can still be opened.</li>
+<li><b>Switching it back on</b> brings everything back, exactly as it was.</li>
+<li>A removed mod's pictures are gone, so its cards show a designed emblem until the mod comes back.</li>
+<li>Saves made <b>without</b> mods work as they always did.</li>
+</ul>
+<h3>What this means for mod makers</h3>
+<p>You can update your mod after people have played it. Follow these rules and no save ever breaks:</p>
+<table>
+<tr><th>You can</th><th>Do not</th></tr>
+<tr><td>Add new characters (anywhere in the list; they get new cards and figures)</td><td>Change the mod <code>id</code>, a franchise <code>id</code>, a character <code>id</code> or a card or figure <code>id</code>. That makes a different thing, and the old one is kept as a switched-off leftover.</td></tr>
+<tr><td>Add new franchises, packs, sounds and pictures</td><td>Rename a character by hand without an <code>id</code>: with automatic cards the name is then part of each card's id. (Inkwell adds the id for you, so renaming there is always safe.)</td></tr>
+<tr><td>Change names, colours, descriptions, prices, stats, pictures, pack contents, tiers of characters you are adding</td><td>Expect that changing the <code>tier</code> of an existing character adds or removes its old cards. Extra cards are added; cards that no longer exist are kept for people who own them but are no longer found in packs.</td></tr>
+<tr><td>Raise <code>version</code></td><td></td></tr>
+</table>
+<p>With the <b>automatic</b> cards, adding a character gives that character their own new cards and never moves anyone else's. With your own <code>"cards"</code> list, just add new entries with new ids.</p>
+
+<h2 id="check">19. Checking your mod</h2>
+<p><b>In the game:</b> the Mods screen checks every mod and lists problems in plain words under <b>What is wrong</b> (and yellow notes for things that are allowed but probably a mistake). A mod with problems stays switched off. After fixing the file, press <b>Look again</b>.</p>
+<p><b>With Node.js (optional):</b> if you have <a href="https://nodejs.org">Node.js</a>, the file <code>tools/modcheck.js</code> in the modding folder does the same check from a command line and also shows how many cards of each rarity your franchise got:</p>
+<pre><code>node tools/modcheck.js Mods/my-first-mod
+node tools/modcheck.js Mods/my-first-mod --zip      (also makes my-first-mod-1.0.0.zip)</code></pre>
+<p>A good habit: after every change, open the Mods screen, then start a game and look at your cards in the Binder and your packs in the Supplier.</p>
+<p>Handy tricks for testing: in a game, <b>Manage, Supplier, Open now</b> buys and opens a pack at once. Starting a new game on another save slot keeps your real save safe.</p>
+
+<h2 id="limits">20. Limits</h2>
+<table>
+<tr><th>Per mod</th><th>Limit</th></tr>
+<tr><td>Franchises</td><td>12</td></tr>
+<tr><td>Characters per franchise</td><td>60</td></tr>
+<tr><td>Cards per franchise / figures per franchise</td><td>400 / 300</td></tr>
+<tr><td>Packs (not counting the one every franchise gets)</td><td>12</td></tr>
+<tr><td>Customer names</td><td>400</td></tr>
+<tr><td>Picture file</td><td>6 MB</td></tr>
+<tr><td>Sound file / music file / script file</td><td>6 MB / 30 MB / 400 KB</td></tr>
+<tr><td>Import: files in a zip / size of the zip unpacked</td><td>800 / 500 MB</td></tr>
+</table>
+
+<h2 id="faq">21. Troubleshooting</h2>
+<table>
+<tr><th>What you see</th><th>What to do</th></tr>
+<tr><td>My mod is not on the list</td><td>Is <code>mod.json</code> directly inside the mod's folder (not in a folder inside it)? In the desktop app press <b>Open Mods folder</b> to see which folder the game reads, then <b>Look again</b>.</td></tr>
+<tr><td>"mod.json is not valid JSON"</td><td>A missing or extra comma, quote or bracket. The message says roughly where. Pasting the file into a JSON checker website shows the exact line.</td></tr>
+<tr><td>"The file ... is not in the mod folder"</td><td>The path in <code>mod.json</code> does not match the real file. Check capital letters (<code>Mochi.png</code> and <code>mochi.png</code> are different) and use forward slashes.</td></tr>
+<tr><td>My franchise is on but I can't buy its pack</td><td>Check <code>unlockLevel</code> (default 2): your shop must be that level. Level up, or lower it.</td></tr>
+<tr><td>Customers never ask for my franchise</td><td>Raise <code>popularity</code>. Shops with more franchises spread customers thinner.</td></tr>
+<tr><td>Cards have no picture</td><td>The character needs an <code>image</code>. Without it the game draws a designed emblem.</td></tr>
+<tr><td>My change does not show</td><td>Changes apply when a game starts or continues. Press <b>Save and restart now</b> if a game is running. Updating a mod never rewrites what an existing save already has: new characters appear, but existing cards keep their old numbers and ids.</td></tr>
+<tr><td>The game would not start after I added a mod</td><td>The game notices and, on the next launch, switches all mods off and tells you. Turn them on again one by one to find the culprit. You can also start the web version with <code>?nomods</code> at the end of the address.</td></tr>
+<tr><td>A script does nothing</td><td>Did you tick <b>Allow this mod's script</b>? Look in the Mod log for errors.</td></tr>
+<tr><td>I want to start over with mods</td><td>Use another save slot for a new game. A save keeps the mods list it has seen, so a clean slate is a new slot.</td></tr>
+</table>
+
+<h2 id="ref">22. Quick reference</h2>
+<pre><code>{
+  "modApi": 1,                       // required, always 1
+  "id": "my-mod", "name": "...", "version": "1.0.0",   // required
+  "author": "...", "description": "...", "icon": "icon.png",
+
+  "franchises": [ {
+    "id": "my-show", "name": "...", "color": "#44aaff", "popularity": 0.75, "unlockLevel": 2,
+    "characters": [ { "name": "...", "tier": 1-5, "element": "Fire", "image": "...", "figureImage": "...",
+                      "look": { "hair": "#...", "style": "short|spiky|long|bob|twin|pony|bald", "eyes": "#..." } } ],
+    "cards":   [ { "id", "character", "title", "rarity", "element", "attack", "defense", "value", "artist", "series", "kind", "description" } ],
+    "figures": [ { "id", "character", "rarity", "type", "version", "maker", "height", "material", "series", "value", "description" } ],
+    "pack": { "name", "cost", "msrp", "level", "slots", "foil", "holo", "sp", "color", "color2" }
+  } ],
+
+  "packs":     [ { "id", "name", "cost", "msrp", "slots", "pool", "level", "foil", "holo", "sp", "color", "color2", "faces", "rare" } ],
+  "basePacks": { "mix": { ... } },
+  "pictures":  { "rezero": { "Rem": { "card": "...", "figure": "..." } } },
+  "rarities":  { "Legendary": { "name", "short", "color", "cardValue", "figureValue" } },
+  "balance":   { "startingMoney", "customerRate", "customerSpend", "packCost", "rent", "wages", "xp", "packLuck" },
+  "names":     { "mode": "add|replace", "customers": [ ... ] },
+  "sounds":    { "register": "sounds/x.ogg", "reveal:9": { "file": "...", "volume": 1, "mode": "layer" } },
+  "music":     { "file": "sounds/theme.ogg", "volume": 0.7 },
+  "script":    "script.js",
+  "triggers":  [ { "id", "when", "every|day|fromDay", "levelAtLeast", "chance", "rarityAtLeast", "franchise", "character", "totalAtLeast", "once", "cooldown", "note",
+                  "do": [ { "toast" }, { "money" }, { "xp" }, { "giveCard" }, { "giveFigure" }, { "givePacks" } ] } ],
+  "events":    [ { "id", "name", "message", "chance", "fromLevel", "effects": { "customers", "spend", "luck", "hype" } } ],
+  "trophies":  [ { "id", "name", "description", "collect|owns|packsOpened|level|money|daysPlayed|sales": ... } ]
+}</code></pre>
+<p class="opt">The <code>//</code> notes above are for reading only. Real JSON files cannot contain comments.</p>
+<p>Have fun, and make something that makes you want to open your own shop.</p>
+</div></body></html>
