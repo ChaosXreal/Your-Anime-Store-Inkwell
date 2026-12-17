@@ -1,4 +1,4 @@
-// ---------- The Mod Maker: make a mod with forms and pictures, no files or code ----------
+// ---------- Inkwell: make a mod with forms and pictures, no files or code ----------
 // The maker edits the same thing a mod.json holds (D.m) plus the picture and sound files (D.files), checks it with the game's own checker,
 // shows the real card artwork, and saves it as a normal mod folder (or a .zip to share).
 window.MAKER = (() => {
@@ -123,7 +123,7 @@ window.MAKER = (() => {
     const r = ST.root; if (!r) return; const st = X.steps[ST.step], sc = r.querySelector('.mmmain'), top = sc ? sc.scrollTop : 0;
     if (ST.msg) { if (window.SITE) SITE.toast(ST.msg.text, ST.msg.bad ? 'bad' : 'good', ST.msg.bad ? 7000 : 5200); ST.msg = null; } let msg = '';
     let probs = ''; if (ST.showProbs) { const p = ST.probs; probs = `<div class="mmprobs"><b>${p.errors.length ? 'Fix these first' : 'No problems'}</b><ul>${p.errors.map(e => `<li class="bad">${esc(e)}</li>`).join('')}${p.warnings.map(e => `<li class="warn">${esc(e)}</li>`).join('')}</ul></div>`; }
-    r.innerHTML = `<div class="mmwin"><div class="mmtop"><button class="btn ghost" data-a="close" title="Back to your mods (everything is already saved)">${pi('arrow-left', 15)} My mods</button><b class="mmbrand">Mod Maker</b><span class="mmname">${esc(ST.D.m.name || 'Untitled')}</span><span class="mmgrow"></span><button class="btn ghost" data-a="guide">Guide</button></div>
+    r.innerHTML = `<div class="mmwin"><div class="mmtop"><button class="btn ghost" data-a="close" title="Back to your mods (everything is already saved)">${pi('arrow-left', 15)} My mods</button><b class="mmbrand">Inkwell</b><span class="mmname">${esc(ST.D.m.name || 'Untitled')}</span><span class="mmgrow"></span><button class="btn ghost" data-a="guide">Guide</button></div>
       <div class="mmbody"><nav class="mmnav">${navHtml()}</nav><main class="mmmain ${st.full ? 'full' : ''}">${msg}${probs}${st.full ? '' : `<h2 class="mmh2">${st.title || st.label}</h2>${st.intro ? `<p class="mmintro">${st.intro}</p>` : ''}`}${st.html()}</main></div>
       <div class="mmfoot">${footHtml()}</div>${ST.crop ? X.cropHtml() : ''}</div>`;
     const m = r.querySelector('.mmmain'); if (m) { m.scrollTop = top; if (ST.animStep !== ST.step) { m.classList.add('mmenter'); ST.animStep = ST.step; m.scrollTop = 0; } }

@@ -1,4 +1,4 @@
-// ---------- Mod Maker, part 4: the flowchart ----------
+// ---------- Inkwell, part 4: the flowchart ----------
 // Blocks you place on a big canvas and join with arrows. "When" blocks start things; "If", "Wait" and "Random" steer them; "Do" blocks make things happen.
 (() => {
   const X = MAKER, ST = X.ST, esc = U.esc, { fld, inp, sel, rng, chk, btn, box } = X;

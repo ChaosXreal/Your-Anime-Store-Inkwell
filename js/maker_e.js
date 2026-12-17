@@ -1,4 +1,4 @@
-// ---------- Mod Maker, part 5: Replace the game, Words, Code, and extras for Look, Furniture and Rules ----------
+// ---------- Inkwell, part 5: Replace the game, Words, Code, and extras for Look, Furniture and Rules ----------
 (() => {
   const X = MAKER, ST = X.ST, esc = U.esc, { fld, inp, sel, rng, chk, btn, box, tabs, confirmBtn } = X;
   const M = () => ST.D.m, enc = t => new TextEncoder().encode(t), dec = b => new TextDecoder().decode(b);

@@ -14,7 +14,7 @@ window.HOME = (() => {
   let readyP = null;
   H.ready = () => readyP || (readyP = (async () => { exCache = []; for (const name of Object.keys(window.__EXAMPLES || {})) { try { const r = await MKH.example(name); exCache.push({ name, m: r.m }); } catch (e) { } } })());
   H.show = async function () {
-    const app = document.getElementById('app'); clearUrls(); await H.ready(); let projects = []; try { projects = (await MKH.all()).sort((a, b) => b.updated - a.updated); } catch (e) { note = { bad: true, text: 'Your browser would not let the Mod Maker save things here. You can still make a mod and download it, but it will not be kept.' }; }
+    const app = document.getElementById('app'); clearUrls(); await H.ready(); let projects = []; try { projects = (await MKH.all()).sort((a, b) => b.updated - a.updated); } catch (e) { note = { bad: true, text: 'Your browser would not let Inkwell save things here. You can still make a mod and download it, but it will not be kept.' }; }
     let home = document.getElementById('home'); if (!home) { home = document.createElement('div'); home.id = 'home'; home.className = 'view'; app.appendChild(home); }
     home.innerHTML = `<div class="hwrap"><div class="hhead"><div><h1 class="hh1">My mods</h1><p class="hsub2">Everything you make is saved automatically in this ${MKH.desktop ? 'app' : 'browser'}.</p></div><div class="hact"><button class="hbig" data-h="new">+ Make a new mod</button></div></div>
       ${note ? `<div class="hnote ${note.bad ? 'bad' : ''}">${esc(note.text)}</div>` : ''}

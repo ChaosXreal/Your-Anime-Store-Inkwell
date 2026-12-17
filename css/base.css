@@ -1,4 +1,4 @@
-/* Mod Maker: a clean, modern look of its own */
+/* Inkwell: a clean, modern look of its own */
 :root{--bg:#f2f3fa;--panel:#fff;--panel2:#f7f8fd;--ink:#1c2040;--dim:#6a6f94;--line:#dcdff0;--accent:#5b5cf0;--accent-d:#4647d6;--accent-l:#ecebff;--good:#15803d;--good-l:#e3f6ea;--bad:#dc2626;--bad-l:#fde8e8;--warn:#b45309;--warn-l:#fdf1dc;--side:#14173a;--side2:#1f2352;--r:10px;--shadow:0 1px 2px rgba(20,23,58,.08),0 6px 18px rgba(20,23,58,.06)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}

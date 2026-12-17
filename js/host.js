@@ -1,4 +1,4 @@
-// ---------- Where the Mod Maker keeps things ----------
+// ---------- Where Inkwell keeps things ----------
 // Projects (your mods in progress) live in this app's own storage (IndexedDB) and are saved as you type.
 // In the Windows app it can also put a finished mod straight into the game's Mods folder.
 window.MKH = (() => {

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Mod Maker: the editor, in the same print-shop language as the site.
+   Inkwell: the editor, in the same print-shop language as the site.
    Overrides the earlier editor styles: paper surfaces, ink rules, hard shadows.
    ===================================================================== */
 :root{--bg:var(--paper);--panel:var(--paper2);--panel2:var(--paper3);--line:#cdbfa2;--rule:var(--ink);--dim:#6e6354;

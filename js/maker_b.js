@@ -1,4 +1,4 @@
-// ---------- Mod Maker, part 2: game rules, pictures, sounds, automatic rules, events, trophies, preview, finish ----------
+// ---------- Inkwell, part 2: game rules, pictures, sounds, automatic rules, events, trophies, preview, finish ----------
 (() => {
   const X = MAKER, ST = X.ST, esc = U.esc, { fld, inp, sel, rng, chk, area, btn, box, tabs, confirmBtn } = X;
   const M = () => ST.D.m;
@@ -187,7 +187,7 @@
       h += box('Your work is saved', `<p>Everything is saved automatically as you work, in this program. Come back any time from the start screen: your mod is in <b>My mods</b>.</p>`);
       h += MKH.desktop
         ? box('Put it in the game', `<p>Press <b>Put it in the game</b> (bottom right). The Maker copies the mod into the game\u2019s <b>Mods</b> folder. Next time you open <b>Your Anime Shop</b> it is on the Mods list, switched on, ready to play.</p>${btn('install', 'Put it in the game', { cls: 'btn big' })} ${btn('changedir', 'Choose a different Mods folder')}<p class="mmhint">Pressing it again later updates the mod in the game. Cards players already own are never changed.</p>`)
-        : box('Put it in the game', `<p>Press <b>Make a .zip to share</b> (bottom right). Then open <b>Your Anime Shop</b>, choose <b>Mods</b>, then <b>Add a mod (.zip)</b> and pick the file.</p><p class="mmhint">The Windows version of the Mod Maker can also copy the mod straight into the game\u2019s Mods folder.</p>`);
+        : box('Put it in the game', `<p>Press <b>Make a .zip to share</b> (bottom right). Then open <b>Your Anime Shop</b>, choose <b>Mods</b>, then <b>Add a mod (.zip)</b> and pick the file.</p><p class="mmhint">The Windows version of Inkwell can also copy the mod straight into the game\u2019s Mods folder.</p>`);
       h += box('Share it', `<p>Press <b>Make a .zip to share</b>. Send the file to anyone. They open the game, choose <b>Mods</b>, then <b>Add a mod (.zip)</b>.</p><p class="mmhint">Only share pictures and sounds you made yourself or have permission to use.</p>`);
       h += box('Updating later', `<p>Open your mod from <b>My mods</b>, make your changes, and raise the version number in <b>Basics</b> when you share a new version. Cards that players already own are never changed.</p>`);
       return h;

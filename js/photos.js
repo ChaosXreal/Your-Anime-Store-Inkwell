@@ -90,23 +90,87 @@ function cardArt(ci) {
   const c = DB.CARDS[ci]; const p = cardPic(c); const im = photo(p);
   return hiGet('c' + ci + (im ? 'p' : ''), () => drawCardHi(ci, im));
 }
+// ---- card frame system: one family of frames, six finishes by rarity (matte, brushed foil, engraved gold, sunburst, prism, museum)
+const TIER = r => r <= 1 ? 0 : r <= 3 ? 1 : r <= 5 ? 2 : r <= 7 ? 3 : r === 8 ? 4 : 5;
+function chamf(x, X, Y, W, H, c) { x.beginPath(); x.moveTo(X + c, Y); x.lineTo(X + W - c, Y); x.lineTo(X + W, Y + c); x.lineTo(X + W, Y + H - c); x.lineTo(X + W - c, Y + H); x.lineTo(X + c, Y + H); x.lineTo(X, Y + H - c); x.lineTo(X, Y + c); x.closePath(); }
+function hexPath(x, cx, cy, r) { x.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3 - Math.PI / 2 + Math.PI / 6; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath(); }
+function cardBezel(x, W, H, rar, rad, bz) {
+  const R = RAR[rar], T = TIER(rar), col = R.col, rnd = mulberry32(hashStr('bz' + rar));
+  rr(x, 0, 0, W, H, rad); x.fillStyle = '#0b0912'; x.fill();
+  const g = x.createLinearGradient(0, 0, W, H);
+  if (T === 5) ['#ffffff', '#c6c6d0', '#ffffff', '#8e8e9c', '#f6f6f6'].forEach((c, i) => g.addColorStop(i / 4, c));
+  else if (T === 4) ['#7af5ff', '#ff9ae8', '#ffe98a', '#8affc8', '#9ab0ff', '#7af5ff'].forEach((c, i) => g.addColorStop(i / 5, c));
+  else [[0, 0.6], [0.22, 0.25], [0.5, -0.12], [0.72, 0.3], [1, -0.5]].forEach(([p, a]) => g.addColorStop(p, U.shade(col, a)));
+  rr(x, 1, 1, W - 2, H - 2, rad - 1); x.fillStyle = g; x.fill();
+  x.save(); rr(x, 1, 1, W - 2, H - 2, rad - 1); x.clip();
+  if (T === 0) { for (let k = 0; k < 140; k++) { x.fillStyle = k % 2 ? 'rgba(0,0,0,.14)' : 'rgba(255,255,255,.18)'; x.fillRect(rnd() * W, rnd() * H, 1, 1); } }
+  else if (T === 1) { x.lineWidth = 1; for (let k = -H; k < W; k += 4) { x.strokeStyle = 'rgba(255,255,255,.17)'; x.beginPath(); x.moveTo(k, 0); x.lineTo(k + H, H); x.stroke(); x.strokeStyle = 'rgba(0,0,0,.08)'; x.beginPath(); x.moveTo(k + 2, 0); x.lineTo(k + 2 + H, H); x.stroke(); } }
+  else if (T === 2) { const s = x.createLinearGradient(0, 0, W, H); s.addColorStop(0.3, 'rgba(255,255,255,0)'); s.addColorStop(0.48, 'rgba(255,255,255,.5)'); s.addColorStop(0.52, 'rgba(255,255,255,.5)'); s.addColorStop(0.7, 'rgba(255,255,255,0)'); x.fillStyle = s; x.fillRect(0, 0, W, H);
+    x.setLineDash([1.5, 3]); x.lineWidth = 1; x.strokeStyle = 'rgba(40,20,0,.55)'; rr(x, 4, 4, W - 8, H - 8, rad - 4); x.stroke(); x.setLineDash([]); }
+  else if (T === 3) { x.fillStyle = 'rgba(255,255,255,.2)'; for (let k = 0; k < 40; k++) { const a0 = k / 40 * 6.283, a1 = (k + 0.5) / 40 * 6.283; x.beginPath(); x.moveTo(W / 2, H / 2); x.lineTo(W / 2 + Math.cos(a0) * 400, H / 2 + Math.sin(a0) * 400); x.lineTo(W / 2 + Math.cos(a1) * 400, H / 2 + Math.sin(a1) * 400); x.fill(); } }
+  else if (T === 4) { x.lineWidth = 6; x.strokeStyle = 'rgba(255,255,255,.28)'; for (let k = -H; k < W; k += 16) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + H, H); x.stroke(); } }
+  else { x.fillStyle = 'rgba(10,8,18,.92)'; for (let j = 0; j * 5 < H; j++) for (let i = 0; i * 5 < W; i++) if ((i + j) & 1) x.fillRect(i * 5, j * 5, 5, 5); }
+  x.restore();
+  rr(x, 1, 1, W - 2, H - 2, rad - 1); x.lineWidth = 1; x.strokeStyle = 'rgba(255,255,255,.65)'; x.stroke();
+  rr(x, bz - 1, bz - 1, W - 2 * bz + 2, H - 2 * bz + 2, rad - 5); x.lineWidth = 2; x.strokeStyle = '#0b0912'; x.stroke();
+}
+function cardPanel(x, W, H, rad, bz, tint, top = '#15131f') {
+  rr(x, bz, bz, W - 2 * bz, H - 2 * bz, rad - 5); const g = x.createLinearGradient(0, bz, 0, H - bz); g.addColorStop(0, U.shade(tint, -0.7)); g.addColorStop(0.45, top); g.addColorStop(1, '#0d0b16'); x.fillStyle = g; x.fill();
+  x.save(); x.clip(); x.lineWidth = 1; x.strokeStyle = 'rgba(255,255,255,.04)'; for (let k = -H; k < W + H; k += 14) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + H, H); x.stroke(); x.beginPath(); x.moveTo(k + H, 0); x.lineTo(k, H); x.stroke(); } x.restore();
+}
+function elemGem(x, el, cx, cy, r, col) {
+  hexPath(x, cx, cy, r + 2); x.fillStyle = '#0b0912'; x.fill();
+  hexPath(x, cx, cy, r); const g = x.createLinearGradient(cx, cy - r, cx, cy + r); g.addColorStop(0, U.shade(col, 0.45)); g.addColorStop(1, U.shade(col, -0.3)); x.fillStyle = g; x.fill(); x.lineWidth = 1.5; x.strokeStyle = 'rgba(255,255,255,.9)'; x.stroke();
+  x.save(); x.translate(cx, cy); x.scale(r / 15, r / 15); x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.lineWidth = 1.7; x.lineCap = 'round'; x.lineJoin = 'round'; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 1.5; x.shadowOffsetY = 1;
+  const poly = pts => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); };
+  switch (el) {
+    case 'Fire': x.beginPath(); x.moveTo(0, -9); x.bezierCurveTo(2, -5, 7, -2, 6, 3); x.bezierCurveTo(5, 8, -5, 8, -6, 3); x.bezierCurveTo(-7, 0, -4, -1, -3, -4); x.bezierCurveTo(-1, -3, 0, -5, 0, -9); x.fill(); break;
+    case 'Water': x.beginPath(); x.moveTo(0, -9); x.bezierCurveTo(3, -4, 7, 0, 7, 4); x.arc(0, 4, 7, 0, Math.PI); x.bezierCurveTo(-7, 0, -3, -4, 0, -9); x.fill(); break;
+    case 'Wind': for (const y of [-5, 0, 5]) { x.beginPath(); x.moveTo(-8, y); x.quadraticCurveTo(0, y - 5, 6, y - 1.5); x.stroke(); } break;
+    case 'Earth': poly([[-7, 2], [-4, -6], [3, -7], [8, 0], [5, 7], [-4, 7]]); break;
+    case 'Light': x.beginPath(); x.arc(0, 0, 4, 0, 6.283); x.fill(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; x.beginPath(); x.moveTo(Math.cos(a) * 6.5, Math.sin(a) * 6.5); x.lineTo(Math.cos(a) * 9.5, Math.sin(a) * 9.5); x.stroke(); } break;
+    case 'Dark': x.beginPath(); x.moveTo(3, -8); x.bezierCurveTo(-8, -6, -8, 6, 3, 8); x.bezierCurveTo(-3, 4, -3, -4, 3, -8); x.fill(); break;
+    case 'Thunder': poly([[2, -9], [-5, 1], [-1, 1], [-3, 9], [5, -2], [0.5, -2]]); break;
+    default: x.beginPath(); x.arc(0, 0, 7, 0, 6.283); x.stroke(); x.beginPath(); x.arc(0, 0, 2.4, 0, 6.283); x.fill();
+  }
+  x.restore();
+}
+function raritySeal(x, cx, cy, r, rar) {
+  const R = RAR[rar], T = TIER(rar); x.save();
+  x.beginPath(); x.arc(cx, cy, r + 2.5, 0, 6.283); x.fillStyle = '#0b0912'; x.fill();
+  x.beginPath(); x.arc(cx, cy, r, 0, 6.283); const g = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  if (T === 5) { g.addColorStop(0, '#fff'); g.addColorStop(1, '#8e8e9c'); } else if (T === 4) { ['#7af5ff', '#ff9ae8', '#ffe98a'].forEach((c, i) => g.addColorStop(i / 2, c)); } else { g.addColorStop(0, U.shade(R.col, 0.5)); g.addColorStop(0.55, R.col); g.addColorStop(1, U.shade(R.col, -0.45)); }
+  x.fillStyle = g; x.fill(); x.lineWidth = 1.2; x.strokeStyle = 'rgba(255,255,255,.8)'; x.stroke();
+  x.beginPath(); x.arc(cx, cy, r - 3.5, 0, 6.283); x.lineWidth = 1; x.strokeStyle = 'rgba(0,0,0,.4)'; x.stroke();
+  x.fillStyle = T === 5 ? '#111' : (R.col === '#33ffee' || R.col === '#ffcc33' || R.col === '#6fd36f' || R.col === '#b8b8c0') ? '#1a1228' : '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; const sz = fitText(x, R.s, r * 1.45, r * 0.85, 'bold', '"Trebuchet MS",Verdana,sans-serif'); x.fillText(R.s, cx, cy + 0.5); x.textAlign = 'left'; x.restore();
+}
+function statPlate(x, X, Y, W, label, v, col, kind) {
+  chamf(x, X, Y, W, 26, 6); const g = x.createLinearGradient(0, Y, 0, Y + 26); g.addColorStop(0, 'rgba(255,255,255,.1)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = '#0b0912'; x.fill(); x.fillStyle = g; x.fill(); x.lineWidth = 1.5; x.strokeStyle = col; x.stroke();
+  const ix = kind === 'atk' ? X + 11 : X + W - 11; x.save(); x.translate(ix, Y + 13); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 2; x.lineCap = 'round';
+  if (kind === 'atk') { x.beginPath(); x.moveTo(-4, 5); x.lineTo(5, -5); x.stroke(); x.beginPath(); x.moveTo(-5, -1); x.lineTo(1, 5); x.lineWidth = 1.6; x.stroke(); }
+  else { x.beginPath(); x.moveTo(0, -6); x.lineTo(5.5, -3.5); x.lineTo(4.5, 2); x.lineTo(0, 6.5); x.lineTo(-4.5, 2); x.lineTo(-5.5, -3.5); x.closePath(); x.fill(); }
+  x.restore();
+  x.textBaseline = 'middle'; x.font = 'bold 8.5px "Trebuchet MS",sans-serif'; x.letterSpacing = '0.8px'; x.fillStyle = col;
+  if (kind === 'atk') { x.fillText(label, X + 21, Y + 14); x.letterSpacing = '0px'; x.fillStyle = '#fff'; x.font = 'bold 15px "Trebuchet MS",sans-serif'; x.textAlign = 'right'; x.fillText(v, X + W - 14, Y + 14); }
+  else { x.textAlign = 'right'; x.fillText(label, X + W - 21, Y + 14); x.letterSpacing = '0px'; x.fillStyle = '#fff'; x.font = 'bold 15px "Trebuchet MS",sans-serif'; x.textAlign = 'left'; x.fillText(v, X + 14, Y + 14); }
+  x.textAlign = 'left';
+}
+function cardCorners(x, X, Y, W, H, col) { x.save(); x.strokeStyle = col; x.lineWidth = 2; x.lineCap = 'square'; const L = 14, o = 3; for (const [px, py, dx, dy] of [[X, Y, 1, 1], [X + W, Y, -1, 1], [X, Y + H, 1, -1], [X + W, Y + H, -1, -1]]) { x.beginPath(); x.moveTo(px + dx * (o + L), py + dy * o); x.lineTo(px + dx * o, py + dy * o); x.lineTo(px + dx * o, py + dy * (o + L)); x.stroke(); } x.restore(); }
 function drawCardHi(ci, im, SC = ART_S) {
-  const c = DB.CARDS[ci], f = DB.FR[c.fr], R = RAR[c.r]; const W = 250, H = 350;
+  const c = DB.CARDS[ci], f = DB.FR[c.fr], R = RAR[c.r], T = TIER(c.r); const W = 250, H = 350, rad = 13, bz = 8;
   const [cv, x] = mkCanvas(W * SC, H * SC); x.scale(SC, SC); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; cv.hi = true;
-  // frame
-  rr(x, 0, 0, W, H, 14); x.fillStyle = rarGrad(x, c.r, 0, 0, W, H); x.fill();
-  rr(x, 7, 7, W - 14, H - 14, 9); x.fillStyle = '#15131f'; x.fill();
-  // name bar
-  const nb = x.createLinearGradient(0, 12, 0, 42); nb.addColorStop(0, U.shade(f.col, 0.25)); nb.addColorStop(1, U.shade(f.col, -0.25));
-  rr(x, 12, 12, W - 24, 30, 6); x.fillStyle = nb; x.fill();
-  x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowOffsetY = 1; x.shadowBlur = 2;
-  fitText(x, c.char, W - 70, 19); x.textBaseline = 'middle'; x.fillText(c.char, 20, 28);
-  x.shadowColor = 'transparent';
-  const ec = ELEM_COL[c.el]; x.beginPath(); x.arc(W - 30, 27, 11, 0, Math.PI * 2); x.fillStyle = ec; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke();
-  x.fillStyle = '#fff'; x.font = 'bold 12px "Trebuchet MS",sans-serif'; x.textAlign = 'center'; x.fillText(c.el[0], W - 30, 28); x.textAlign = 'left';
+  const ec = ELEM_COL[c.el];
+  cardBezel(x, W, H, c.r, rad, bz); cardPanel(x, W, H, rad, bz, f.col);
+  // name plate
+  const NX = 13, NY = 13, NW = W - 26, NH = 29; chamf(x, NX, NY, NW, NH, 7);
+  const nb = x.createLinearGradient(0, NY, 0, NY + NH); nb.addColorStop(0, U.shade(f.col, 0.28)); nb.addColorStop(0.5, f.col); nb.addColorStop(1, U.shade(f.col, -0.42)); x.fillStyle = nb; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#0b0912'; x.stroke();
+  x.save(); chamf(x, NX, NY, NW, NH, 7); x.clip(); x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(NX, NY, NW, 2); x.fillStyle = 'rgba(0,0,0,.18)'; x.beginPath(); x.moveTo(NX + NW * 0.62, NY); x.lineTo(NX + NW, NY); x.lineTo(NX + NW, NY + NH); x.lineTo(NX + NW * 0.62 - 12, NY + NH); x.fill(); x.restore();
+  x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowOffsetY = 1; x.shadowBlur = 2; x.textBaseline = 'middle';
+  fitText(x, c.char, W - 82, 19, 'bold italic'); x.fillText(c.char, 22, NY + NH / 2 + 0.5); x.shadowColor = 'transparent'; x.shadowOffsetY = 0; x.shadowBlur = 0;
+  elemGem(x, c.el, W - 31, NY + NH / 2, 14, ec);
   // art window
   const AX = 14, AY = 48, AW = W - 28, AH = 222;
-  x.save(); rr(x, AX, AY, AW, AH, 5); x.clip();
+  x.save(); chamf(x, AX, AY, AW, AH, 6); x.clip();
   const bg = x.createLinearGradient(0, AY, 0, AY + AH); bg.addColorStop(0, U.shade(ec, 0.3)); bg.addColorStop(1, U.shade(ec, -0.45)); x.fillStyle = bg; x.fillRect(AX, AY, AW, AH);
   if (im) { coverVar(x, im, AX, AY, AW, AH, hashStr(c.uid)); x.globalCompositeOperation = 'soft-light'; x.fillStyle = ec; x.globalAlpha = 0.32; x.fillRect(AX, AY, AW, AH); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
   else if (!cardPic(c)) emblemArt(x, c.uid, ec, AX, AY, AW, AH, f.name); // made-up show: a designed emblem, not a pixel doll
@@ -116,29 +180,37 @@ function drawCardHi(ci, im, SC = ART_S) {
     x.fillStyle = g; x.fillRect(AX, AY, AW, AH); x.globalCompositeOperation = 'source-over';
   }
   if (c.r >= 6) { const h = hashStr(c.uid); x.fillStyle = 'rgba(255,255,230,0.9)'; for (let k = 0; k < 18; k++) { const sx = AX + ((h >>> (k % 24)) * 37 + k * 53) % AW, sy = AY + ((h >>> ((k + 5) % 24)) * 29 + k * 41) % AH, s = 1.5 + (k % 3); x.beginPath(); x.moveTo(sx, sy - s * 2); x.lineTo(sx + s * 0.5, sy - s * 0.5); x.lineTo(sx + s * 2, sy); x.lineTo(sx + s * 0.5, sy + s * 0.5); x.lineTo(sx, sy + s * 2); x.lineTo(sx - s * 0.5, sy + s * 0.5); x.lineTo(sx - s * 2, sy); x.lineTo(sx - s * 0.5, sy - s * 0.5); x.fill(); } }
-  { const cg = x.createLinearGradient(0, AY + AH - 54, 0, AY + AH); cg.addColorStop(0, 'rgba(10,6,30,0)'); cg.addColorStop(1, 'rgba(10,6,30,0.82)'); x.fillStyle = cg; x.fillRect(AX, AY + AH - 54, AW, 54); x.textBaseline = 'middle'; x.fillStyle = '#ffffff'; x.shadowColor = 'rgba(0,0,0,.9)'; x.shadowBlur = 4; fitText(x, `"${c.ep}"`, AW - 24, 16, 'italic'); x.fillText(`"${c.ep}"`, AX + 10, AY + AH - 26); x.fillStyle = '#c8cdf0'; fitText(x, f.name, AW - 24, 12, 'normal'); x.fillText(f.name, AX + 10, AY + AH - 10); x.shadowColor = 'transparent'; }
+  // caption ribbon
+  { const cg = x.createLinearGradient(0, AY + AH - 54, 0, AY + AH); cg.addColorStop(0, 'rgba(10,6,30,0)'); cg.addColorStop(1, 'rgba(10,6,30,0.86)'); x.fillStyle = cg; x.fillRect(AX, AY + AH - 54, AW, 54); x.textBaseline = 'middle'; x.fillStyle = '#ffffff'; x.shadowColor = 'rgba(0,0,0,.9)'; x.shadowBlur = 4; fitText(x, `"${c.ep}"`, AW - 24, 16, 'italic'); x.fillText(`"${c.ep}"`, AX + 10, AY + AH - 26); x.fillStyle = '#c8cdf0'; fitText(x, f.name, AW - 24, 12, 'normal'); x.fillText(f.name, AX + 10, AY + AH - 10); x.shadowColor = 'transparent'; x.shadowBlur = 0; }
+  if (T >= 2) { x.shadowColor = R.col; x.shadowBlur = 16; x.lineWidth = 5; x.strokeStyle = R.col; x.globalAlpha = 0.55; chamf(x, AX, AY, AW, AH, 6); x.stroke(); x.globalAlpha = 1; x.shadowBlur = 0; x.shadowColor = 'transparent'; }
   x.restore();
-  rr(x, AX, AY, AW, AH, 5); x.lineWidth = 2.5; x.strokeStyle = c.r === 9 ? '#fff' : U.shade(R.col, 0.2); x.stroke();
+  chamf(x, AX, AY, AW, AH, 6); x.lineWidth = 4; x.strokeStyle = '#0b0912'; x.stroke(); chamf(x, AX, AY, AW, AH, 6); x.lineWidth = 1.5; x.strokeStyle = c.r === 9 ? '#fff' : U.shade(R.col, 0.25); x.stroke();
+  if (T >= 2) cardCorners(x, AX, AY, AW, AH, c.r === 9 ? '#fff' : U.shade(R.col, 0.55));
   // type line
-  const TY = AY + AH + 6; rr(x, 12, TY, W - 24, 22, 5); x.fillStyle = 'rgba(255,255,255,0.08)'; x.fill();
-  x.font = 'bold 13px "Trebuchet MS",sans-serif'; x.fillStyle = R.col === '#e8e8e8' ? '#fff' : U.shade(R.col, 0.25); x.textBaseline = 'middle';
-  x.fillText(R.name.toUpperCase(), 18, TY + 11);
-  x.fillStyle = '#b8bcd8'; x.font = '12px "Trebuchet MS",sans-serif'; x.textAlign = 'right'; x.fillText(`${c.kind} · ${c.num}`, W - 18, TY + 11); x.textAlign = 'left';
-  // stats
-  const SY = H - 46;
-  const stat = (X, label, v, col) => { rr(x, X, SY, 104, 26, 6); x.fillStyle = 'rgba(0,0,0,0.45)'; x.fill(); x.lineWidth = 1.5; x.strokeStyle = col; x.stroke(); x.fillStyle = col; x.font = 'bold 12px "Trebuchet MS",sans-serif'; x.fillText(label, X + 9, SY + 13); x.fillStyle = '#fff'; x.font = 'bold 16px "Trebuchet MS",sans-serif'; x.textAlign = 'right'; x.fillText(v, X + 96, SY + 14); x.textAlign = 'left'; };
-  stat(16, 'ATK', c.atk, '#ff8a6a'); stat(W - 120, 'DEF', c.def, '#6ac8ff');
-  x.fillStyle = '#6a6e90'; x.font = '9px "Trebuchet MS",sans-serif'; x.textAlign = 'center'; x.fillText(c.series, W / 2, H - 12); x.textAlign = 'left';
+  const TY = AY + AH + 7; x.textBaseline = 'middle';
+  const rt = `${c.kind} · ${c.num}`; x.font = '11px "Trebuchet MS",sans-serif'; const rw = x.measureText(rt).width;
+  x.letterSpacing = '1px'; x.fillStyle = R.col === '#b8b8c0' ? '#e4e4ea' : U.shade(R.col, 0.3); fitText(x, R.name.toUpperCase(), W - 32 - rw - 10, 12, 'bold'); x.fillText(R.name.toUpperCase(), 16, TY + 10);
+  x.letterSpacing = '0px'; x.fillStyle = '#9ea3c8'; x.font = '11px "Trebuchet MS",sans-serif'; x.textAlign = 'right'; x.fillText(rt, W - 16, TY + 10); x.textAlign = 'left';
+  x.fillStyle = 'rgba(255,255,255,.1)'; x.fillRect(14, TY + 20, W - 28, 1);
+  // stats and the rarity seal
+  const SY = H - 49; statPlate(x, 15, SY, 94, 'ATK', c.atk, '#ff8a6a', 'atk'); statPlate(x, W - 109, SY, 94, 'DEF', c.def, '#6ac8ff', 'def'); raritySeal(x, W / 2, SY + 13, 20, c.r);
+  x.fillStyle = '#6a6e90'; x.font = '8.5px "Trebuchet MS",sans-serif'; x.letterSpacing = '1.4px'; x.textAlign = 'center'; x.fillText(c.series.toUpperCase(), W / 2, H - 15); x.textAlign = 'left'; x.letterSpacing = '0px';
   return cv;
 }
 let cardBackHi = null;
 function cardBack() {
-  if (cardBackHi) return cardBackHi; const W = 250, H = 350; const [cv, x] = mkCanvas(W * ART_S, H * ART_S); x.scale(ART_S, ART_S); x.imageSmoothingEnabled = true; cv.hi = true;
-  rr(x, 0, 0, W, H, 14); x.fillStyle = '#e8e8f0'; x.fill();
-  rr(x, 7, 7, W - 14, H - 14, 9); const g = x.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, 220); g.addColorStop(0, '#3a52c8'); g.addColorStop(1, '#0c1450'); x.fillStyle = g; x.fill();
-  x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 1; for (let k = -H; k < W; k += 14) { x.beginPath(); x.moveTo(k, 7); x.lineTo(k + H, H); x.stroke(); }
-  x.save(); x.translate(W / 2, 150); x.fillStyle = '#ffd23a'; x.shadowColor = '#ffd23a'; x.shadowBlur = 18; x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 22 : 52; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); x.restore();
-  x.fillStyle = '#fff'; x.font = 'bold 34px "Trebuchet MS",sans-serif'; x.textAlign = 'center'; x.fillText('ANIME', W / 2, 250); x.fillStyle = '#ffd23a'; x.font = 'bold 22px "Trebuchet MS",sans-serif'; x.fillText('TRADING CARD GAME', W / 2, 280); x.textAlign = 'left';
+  if (cardBackHi) return cardBackHi; const W = 250, H = 350, rad = 13, bz = 8; const [cv, x] = mkCanvas(W * ART_S, H * ART_S); x.scale(ART_S, ART_S); x.imageSmoothingEnabled = true; cv.hi = true;
+  cardBezel(x, W, H, 4, rad, bz); cardPanel(x, W, H, rad, bz, '#6a3aa8', '#1c1238');
+  x.save(); rr(x, bz, bz, W - 2 * bz, H - 2 * bz, rad - 5); x.clip(); const g = x.createRadialGradient(W / 2, 160, 6, W / 2, 160, 190); g.addColorStop(0, 'rgba(255,106,213,.4)'); g.addColorStop(0.5, 'rgba(90,60,200,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore();
+  x.strokeStyle = 'rgba(255,210,58,.55)'; x.lineWidth = 1.2; chamf(x, 22, 22, W - 44, H - 44, 14); x.stroke(); x.lineWidth = 1; x.strokeStyle = 'rgba(255,210,58,.25)'; chamf(x, 28, 28, W - 56, H - 56, 11); x.stroke();
+  x.save(); x.translate(W / 2, 156);
+  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; x.strokeStyle = k % 2 ? 'rgba(255,255,255,.14)' : 'rgba(255,210,58,.3)'; x.lineWidth = 1; x.beginPath(); x.moveTo(Math.cos(a) * 52, Math.sin(a) * 52); x.lineTo(Math.cos(a) * 88, Math.sin(a) * 88); x.stroke(); }
+  for (const [r, w, c] of [[88, 3, '#0b0912'], [88, 1.5, '#ffd23a'], [58, 1.2, 'rgba(255,210,58,.7)']]) { x.beginPath(); x.arc(0, 0, r, 0, 6.283); x.lineWidth = w; x.strokeStyle = c; x.stroke(); }
+  x.shadowColor = '#ffd23a'; x.shadowBlur = 16; x.fillStyle = '#ffd23a'; x.beginPath(); for (let k = 0; k < 16; k++) { const a = -Math.PI / 2 + k * Math.PI / 8, r = k % 2 ? 17 : (k % 4 ? 34 : 52); x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); x.shadowBlur = 0;
+  x.fillStyle = '#2a1650'; x.beginPath(); x.arc(0, 0, 12, 0, 6.283); x.fill(); x.fillStyle = '#ff6ad5'; x.beginPath(); x.arc(0, 0, 6, 0, 6.283); x.fill(); x.restore();
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 3; x.font = 'bold 32px "Trebuchet MS",sans-serif'; x.letterSpacing = '9px'; x.fillText('ANIME', W / 2 + 4, 272); x.shadowBlur = 0;
+  x.fillStyle = '#ffd23a'; x.font = 'bold 12px "Trebuchet MS",sans-serif'; x.letterSpacing = '4px'; x.fillText('TRADING CARD GAME', W / 2 + 2, 296); x.letterSpacing = '0px'; x.textAlign = 'left';
+  for (const [px, py] of [[34, 34], [W - 34, 34], [34, H - 34], [W - 34, H - 34]]) { x.fillStyle = '#ffd23a'; x.beginPath(); x.moveTo(px, py - 5); x.lineTo(px + 5, py); x.lineTo(px, py + 5); x.lineTo(px - 5, py); x.fill(); }
   cardBackHi = cv; return cv;
 }
 // ---- figures (240 x 340)
@@ -183,23 +255,26 @@ function drawShelfFig(ctx, fi, bx, by, w, h) {
   ctx.drawImage(s, bx + (w - dw) / 2, by + h - dh, dw, dh); ctx.imageSmoothingEnabled = sm;
 }
 function drawFigHi(fi, im, real) {
-  const g = DB.FIGS[fi], R = RAR[g.r], f = DB.FR[g.fr]; const W = 240, H = 340;
+  const g = DB.FIGS[fi], R = RAR[g.r], f = DB.FR[g.fr]; const W = 240, H = 340, rad = 12, bz = 7;
   const [cv, x] = mkCanvas(W * ART_S, H * ART_S); x.scale(ART_S, ART_S); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; cv.hi = true;
-  rr(x, 0, 0, W, H, 12); x.fillStyle = rarGrad(x, g.r, 0, 0, W, H); x.fill();
-  rr(x, 6, 6, W - 12, H - 12, 8); const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#f4f2fa'); bg.addColorStop(1, '#c8c4dc'); x.fillStyle = bg; x.fill();
-  x.save(); rr(x, 12, 12, W - 24, 258, 6); x.clip();
+  cardBezel(x, W, H, g.r, rad, bz);
+  rr(x, bz, bz, W - 2 * bz, H - 2 * bz, rad - 5); const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#f6f3fb'); bg.addColorStop(1, '#c4c0d8'); x.fillStyle = bg; x.fill();
+  x.save(); rr(x, bz, bz, W - 2 * bz, H - 2 * bz, rad - 5); x.clip(); x.fillStyle = 'rgba(40,30,80,.045)'; for (let j = 0; j < 70; j++) for (let i = 0; i < 50; i++) if (((i + j) & 1) === 0) x.fillRect(i * 5, j * 5, 2, 2); x.restore();
+  x.save(); chamf(x, 12, 12, W - 24, 258, 6); x.clip();
   if (im && real) fitPhoto(x, im, 12, 12, W - 24, 258);
   else if (im) cover(x, im, 12, 12, W - 24, 258, 0.04);
   else if (!figRealPath(g) && !photoPath('c', g.fr, g.char)) emblemArt(x, g.uid, f.col, 12, 12, W - 24, 258, f.name);
-  const gl = x.createLinearGradient(12, 12, W - 12, 270); gl.addColorStop(0, 'rgba(255,255,255,0.28)'); gl.addColorStop(0.3, 'rgba(255,255,255,0)'); x.fillStyle = gl; x.fillRect(12, 12, W - 24, 258);
+  const gl = x.createLinearGradient(12, 12, W - 12, 270); gl.addColorStop(0, 'rgba(255,255,255,0.3)'); gl.addColorStop(0.3, 'rgba(255,255,255,0)'); x.fillStyle = gl; x.fillRect(12, 12, W - 24, 258);
+  if (TIER(g.r) >= 2) { x.shadowColor = R.col; x.shadowBlur = 14; x.lineWidth = 5; x.strokeStyle = R.col; x.globalAlpha = 0.5; chamf(x, 12, 12, W - 24, 258, 6); x.stroke(); x.globalAlpha = 1; x.shadowBlur = 0; x.shadowColor = 'transparent'; }
   x.restore();
-  rr(x, 12, 12, W - 24, 258, 6); x.lineWidth = 2; x.strokeStyle = 'rgba(40,30,70,0.5)'; x.stroke();
+  chamf(x, 12, 12, W - 24, 258, 6); x.lineWidth = 3.5; x.strokeStyle = '#0b0912'; x.stroke(); chamf(x, 12, 12, W - 24, 258, 6); x.lineWidth = 1.2; x.strokeStyle = U.shade(R.col, 0.2); x.stroke();
   // label plate
-  const LY = 276; const pl = x.createLinearGradient(0, LY, 0, H - 10); pl.addColorStop(0, '#2a2648'); pl.addColorStop(1, '#141228'); rr(x, 12, LY, W - 24, H - 10 - LY, 6); x.fillStyle = pl; x.fill();
-  x.fillStyle = f.col; x.fillRect(12, LY + 6, 4, H - 22 - LY);
-  x.textBaseline = 'middle'; x.fillStyle = '#fff'; fitText(x, g.char, W - 46, 17); x.fillText(g.char, 24, LY + 17);
-  x.fillStyle = '#b8bcd8'; const sub = `${g.type} · ${g.ver}`; fitText(x, sub, W - 46, 12, 'normal'); x.fillText(sub, 24, LY + 35);
-  x.fillStyle = R.col === '#e8e8e8' ? '#fff' : U.shade(R.col, 0.3); x.font = 'bold 11px "Trebuchet MS",sans-serif'; x.fillText(R.name.toUpperCase(), 24, LY + 50);
+  const LY = 276, LH = H - 12 - LY; chamf(x, 12, LY, W - 24, LH, 6); const pl = x.createLinearGradient(0, LY, 0, LY + LH); pl.addColorStop(0, '#2c2850'); pl.addColorStop(1, '#13112a'); x.fillStyle = pl; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#0b0912'; x.stroke();
+  x.fillStyle = f.col; x.fillRect(12, LY + 7, 4, LH - 14);
+  x.textBaseline = 'middle'; x.fillStyle = '#fff'; fitText(x, g.char, W - 80, 17, 'bold italic'); x.fillText(g.char, 24, LY + 16);
+  x.fillStyle = '#b8bcd8'; const sub = `${g.type} · ${g.ver}`; fitText(x, sub, W - 80, 12, 'normal'); x.fillText(sub, 24, LY + 33);
+  x.fillStyle = U.shade(R.col, 0.3); x.font = 'bold 10px "Trebuchet MS",sans-serif'; x.letterSpacing = '1.4px'; x.fillText(R.name.toUpperCase(), 24, LY + 48); x.letterSpacing = '0px';
+  raritySeal(x, W - 36, LY + LH / 2, 17, g.r);
   return cv;
 }
 // ---- packs (200 x 300)

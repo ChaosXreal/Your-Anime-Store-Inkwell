@@ -29,9 +29,9 @@ li{margin:4px 0}
 @media(max-width:640px){.toc{columns:1}h1{font-size:32px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><div class="wrap">
-<header><h1>Modding Guide</h1><p>Make your own franchises, cards, figures, packs, shoppers, furniture, looks, words, sounds and rules for <b>Your Anime Shop</b>, up to remaking the whole game. <b>You do not need to code.</b> The built-in <b>Mod Maker</b> lets you build a mod with forms, buttons and pictures. If you like text files, you can also write the mod by hand (the second half of this guide).</p></header>
+<header><h1>Modding Guide</h1><p>Make your own franchises, cards, figures, packs, shoppers, furniture, looks, words, sounds and rules for <b>Your Anime Shop</b>, up to remaking the whole game. <b>You do not need to code.</b> The built-in <b>Inkwell</b> lets you build a mod with forms, buttons and pictures. If you like text files, you can also write the mod by hand (the second half of this guide).</p></header>
 
-<div class="toc"><a href="#what">1. What can a mod do?</a><a href="#maker">2. The Mod Maker (no code)</a><a href="#quick">3. Your first mod by hand</a><a href="#install">4. Installing and sharing mods</a><a href="#basics">5. mod.json basics</a><a href="#franchise">6. Franchises, characters, cards and figures</a><a href="#pictures">7. Pictures</a><a href="#packs">8. Packs</a><a href="#rules">9. Rules: balance, rarities, names</a><a href="#auto">10. Automatic rules (by hand), special days and trophies</a><a href="#flow">11. The flowchart: make things happen</a><a href="#more">12. Shoppers, furniture, levels and the game's look</a><a href="#replace">13. Replace the whole game</a><a href="#words">14. Words, currency, fonts and style</a><a href="#codeapi">15. Code: the full reference</a><a href="#sound">16. Sounds and music</a><a href="#script">17. Scripts (advanced) advanced</a><a href="#saves">18. Saves and updating your mod</a><a href="#check">19. Checking your mod</a><a href="#limits">20. Limits</a><a href="#faq">21. Troubleshooting</a><a href="#ref">22. Quick reference</a></div>
+<div class="toc"><a href="#what">1. What can a mod do?</a><a href="#maker">2. Inkwell (no code)</a><a href="#quick">3. Your first mod by hand</a><a href="#install">4. Installing and sharing mods</a><a href="#basics">5. mod.json basics</a><a href="#franchise">6. Franchises, characters, cards and figures</a><a href="#pictures">7. Pictures</a><a href="#packs">8. Packs</a><a href="#rules">9. Rules: balance, rarities, names</a><a href="#auto">10. Automatic rules (by hand), special days and trophies</a><a href="#flow">11. The flowchart: make things happen</a><a href="#more">12. Shoppers, furniture, levels and the game's look</a><a href="#replace">13. Replace the whole game</a><a href="#words">14. Words, currency, fonts and style</a><a href="#codeapi">15. Code: the full reference</a><a href="#sound">16. Sounds and music</a><a href="#script">17. Scripts (advanced) advanced</a><a href="#saves">18. Saves and updating your mod</a><a href="#check">19. Checking your mod</a><a href="#limits">20. Limits</a><a href="#faq">21. Troubleshooting</a><a href="#ref">22. Quick reference</a></div>
 
 <h2 id="what">1. What can a mod do?</h2>
 <p>A mod is a folder with a file called <code>mod.json</code> and, if you like, pictures and sounds. The game reads it when you start or continue a game. A mod can:</p>
@@ -47,10 +47,10 @@ li{margin:4px 0}
 <div class="box good"><b>Your cards are safe.</b> A save remembers every card, figure and pack from a mod. If you switch a mod off or delete it, you keep what you already own (see <a href="#saves">Saves and updating</a>).</div>
 
 
-<h2 id="maker">2. The Mod Maker (no code)</h2>
-<p>The <b>Mod Maker</b> is a separate program, made for building mods with forms, buttons and pictures. Nothing to install in the game, no files to edit. It comes as <b>Your Anime Shop Mod Maker.exe</b> for Windows, and as a web page that works in any browser.</p>
+<h2 id="maker">2. Inkwell (no code)</h2>
+<p>The <b>Inkwell</b> is a separate program, made for building mods with forms, buttons and pictures. Nothing to install in the game, no files to edit. It comes as <b>Inkwell.exe</b> for Windows, and as a web page that works in any browser.</p>
 <h3>Opening it</h3>
-<p>Open the Mod Maker and press <b>Make a new mod</b>. Mods you have made are listed under <b>My mods</b>; press <b>Open</b> on one to keep working. You can also open a mod someone gave you (<b>Open a mod (.zip)</b>, or <b>Open a mod folder</b> in the Windows version), or open a copy of one of the examples to see how it is done.</p>
+<p>Open Inkwell and press <b>Make a new mod</b>. Mods you have made are listed under <b>My mods</b>; press <b>Open</b> on one to keep working. You can also open a mod someone gave you (<b>Open a mod (.zip)</b>, or <b>Open a mod folder</b> in the Windows version), or open a copy of one of the examples to see how it is done.</p>
 <div class="box good"><b>Nothing is lost.</b> The Maker saves automatically as you type. Close it any time: your mod is waiting in <b>My mods</b>.</div>
 <h3>The steps</h3>
 <p>The steps are listed down the left (along the top on a phone), in four groups. Do them in any order; you only need the ones you care about.</p>
@@ -183,7 +183,7 @@ li{margin:4px 0}
 <table>
 <tr><th>Setting</th><th></th><th>What it is</th></tr>
 <tr><td><code>name</code></td><td class="req">required</td><td>The character's name. Each name can appear once per franchise.</td></tr>
-<tr><td><code>id</code></td><td class="opt">optional</td><td>A stable name for the character that never changes, so you can rename the character later without touching their cards. The Mod Maker sets this for you. By hand: write <code>"id": "mochi"</code> from the start if you think you may rename someone. (Without it, the name is the id, and renaming makes brand-new cards.)</td></tr>
+<tr><td><code>id</code></td><td class="opt">optional</td><td>A stable name for the character that never changes, so you can rename the character later without touching their cards. Inkwell sets this for you. By hand: write <code>"id": "mochi"</code> from the start if you think you may rename someone. (Without it, the name is the id, and renaming makes brand-new cards.)</td></tr>
 <tr><td><code>tier</code></td><td class="opt">optional</td><td>1 to 5: how important the character is. It decides how many cards and figures they get and how rare their best card is (table below). If you leave it out, it follows the list order: the 1st character is tier 5, the 2nd and 3rd are tier 4, the 4th to 6th tier 3, the 7th to 9th tier 2, the rest tier 1.</td></tr>
 <tr><td><code>element</code></td><td class="opt">optional</td><td>Fire, Water, Wind, Earth, Light, Dark, Thunder or Void. It matters in Card Night duels. Left out, it is picked for each card.</td></tr>
 <tr><td><code>image</code>, <code>figureImage</code></td><td class="opt">optional</td><td>Pictures (see <a href="#pictures">Pictures</a>). Without them the game draws a designed emblem on the card.</td></tr>
@@ -312,7 +312,7 @@ li{margin:4px 0}
 
 
 <h2 id="auto">10. Automatic rules (by hand), special days and trophies</h2>
-<p>These three do things without any script, so players do <b>not</b> have to allow anything. In the Mod Maker, rules are drawn in the <b>Flowchart</b>, and the other two are the steps <b>Special days</b> and <b>Trophies</b>. By hand they are the lists <code>"triggers"</code>, <code>"events"</code> and <code>"trophies"</code> in <code>mod.json</code>.</p>
+<p>These three do things without any script, so players do <b>not</b> have to allow anything. In Inkwell, rules are drawn in the <b>Flowchart</b>, and the other two are the steps <b>Special days</b> and <b>Trophies</b>. By hand they are the lists <code>"triggers"</code>, <code>"events"</code> and <code>"trophies"</code> in <code>mod.json</code>.</p>
 <h3>Automatic rules: <code>"triggers"</code></h3>
 <p>"When <i>something</i> happens, if <i>conditions</i>, then do <i>these things</i>."</p>
 <pre><code>"triggers": [
@@ -562,7 +562,7 @@ mod.on('packOpened', ({ cards }) =&gt; {
 <table>
 <tr><th>You can</th><th>Do not</th></tr>
 <tr><td>Add new characters (anywhere in the list; they get new cards and figures)</td><td>Change the mod <code>id</code>, a franchise <code>id</code>, a character <code>id</code> or a card or figure <code>id</code>. That makes a different thing, and the old one is kept as a switched-off leftover.</td></tr>
-<tr><td>Add new franchises, packs, sounds and pictures</td><td>Rename a character by hand without an <code>id</code>: with automatic cards the name is then part of each card's id. (The Mod Maker adds the id for you, so renaming there is always safe.)</td></tr>
+<tr><td>Add new franchises, packs, sounds and pictures</td><td>Rename a character by hand without an <code>id</code>: with automatic cards the name is then part of each card's id. (Inkwell adds the id for you, so renaming there is always safe.)</td></tr>
 <tr><td>Change names, colours, descriptions, prices, stats, pictures, pack contents, tiers of characters you are adding</td><td>Expect that changing the <code>tier</code> of an existing character adds or removes its old cards. Extra cards are added; cards that no longer exist are kept for people who own them but are no longer found in packs.</td></tr>
 <tr><td>Raise <code>version</code></td><td></td></tr>
 </table>

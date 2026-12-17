@@ -1,4 +1,4 @@
-// ---------- Mod Maker, part 1: Basics, Shows (franchises, characters, cards, figures) and Packs ----------
+// ---------- Inkwell, part 1: Basics, Shows (franchises, characters, cards, figures) and Packs ----------
 (() => {
   const X = MAKER, ST = X.ST, esc = U.esc, { fld, inp, sel, rng, chk, area, btn, box } = X;
   const D = () => ST.D, M = () => ST.D.m;

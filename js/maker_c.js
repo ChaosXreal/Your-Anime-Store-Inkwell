@@ -1,4 +1,4 @@
-// ---------- Mod Maker, part 3: Shoppers, Furniture, Levels & unlocks, Look & feel ----------
+// ---------- Inkwell, part 3: Shoppers, Furniture, Levels & unlocks, Look & feel ----------
 (() => {
   const X = MAKER, ST = X.ST, esc = U.esc, { fld, inp, sel, rng, chk, btn, box, tabs, confirmBtn } = X;
   const M = () => ST.D.m, slug = X.slug;

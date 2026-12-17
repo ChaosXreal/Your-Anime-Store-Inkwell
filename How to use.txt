@@ -1,3 +1,3 @@
-Double-click index.html to open the Mod Maker in your web browser (Chrome, Edge or Firefox). No internet needed.
+Open index.html in your web browser (Chrome, Edge or Firefox), or visit the page this is hosted on.
 Your mods are saved inside the browser. Use "Make a .zip to share", then in the game choose Mods, then "Add a mod (.zip)".
-For the best experience (and to put mods straight into the game's Mods folder) use the Windows app instead.
+For the best experience (and to put mods straight into the game's Mods folder) use the Windows app.
